@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vanessa & Cleverson · Fotografe nosso casamento</title>
+<meta name="theme-color" content="#F5F1E6">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+  .hero{position:relative;height:74vh;min-height:460px;max-height:760px;overflow:hidden}
+  .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+  .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(245,241,230,0) 45%,rgba(245,241,230,.75) 80%,var(--creme) 100%)}
+  .hero .topo{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:2;color:var(--papel)}
+  .titulo{position:relative;z-index:3;text-align:center;margin-top:-150px;padding:0 20px}
+  .titulo h1{font-weight:500;font-size:3.1rem;line-height:.95;margin:0;letter-spacing:.01em}
+  .titulo h1 .amp{display:block;font-size:2.6rem;line-height:1;margin:.05em 0}
+  .titulo .data{margin-top:.9rem}
+  .divisor{display:flex;align-items:center;gap:12px;justify-content:center;margin:1.4rem auto;max-width:280px;color:var(--oliva-cla)}
+  .divisor::before,.divisor::after{content:"";flex:1;height:1px;background:var(--linha)}
+  main{max-width:520px;margin:0 auto;padding:0 20px 40px}
+  .cartao{background:var(--papel);border:1px solid var(--linha);border-radius:4px;padding:26px 22px;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  .cartao + .cartao{margin-top:22px}
+  .cartao h2{font-weight:500;font-size:1.65rem;margin:0 0 .3rem;text-align:center}
+  .cartao p{margin:.4rem 0;text-align:center;color:#55573c}
+  .campo{width:100%;font-family:var(--serif);font-size:1.3rem;padding:.7em .9em;border:1.5px solid var(--linha);border-radius:10px;background:#fff;color:var(--oliva-esc);margin:1rem 0 .9rem;text-align:center}
+  .campo:focus{outline:none;border-color:var(--oliva)}
+  .aviso{font-size:.88rem;color:#6d6f52;text-align:center;margin-top:.9rem}
+  .w100{width:100%}
+  /* caixa de filme */
+  .rotulo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--linha);padding-bottom:10px;margin-bottom:16px}
+  .rotulo .grande{font-family:var(--mono);font-size:2.4rem;line-height:1;color:var(--oliva)}
+  .rotulo .grande small{font-size:.8rem;letter-spacing:.1em;color:var(--oliva-cla)}
+  .tira{background:#2b2c1d;border-radius:4px;padding:16px 8px;position:relative}
+  .tira::before,.tira::after{content:"";position:absolute;left:6px;right:6px;height:6px;
+    background:repeating-linear-gradient(90deg,#efe9d8 0 7px,transparent 7px 15px);opacity:.75;border-radius:1px}
+  .tira::before{top:5px}.tira::after{bottom:5px}
+  .quadros{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .q{aspect-ratio:3/4;background:#3c3e29;border-radius:2px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+     color:#8b8d68;font-family:var(--mono);font-size:.62rem;position:relative}
+  .q img{width:100%;height:100%;object-fit:cover}
+  .q.fila::after{content:"";position:absolute;inset:0;background:rgba(43,44,29,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efe9d8' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9' stroke-dasharray='40 20'/%3E%3C/svg%3E") center/50% no-repeat}
+  .disparo{display:flex;flex-direction:column;align-items:center;margin-top:22px;gap:10px}
+  .obturador{width:96px;height:96px;border-radius:50%;border:0;background:var(--oliva);box-shadow:0 0 0 6px var(--papel),0 0 0 8px var(--oliva);
+    display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .obturador:active{transform:scale(.94)}
+  .obturador svg{width:40px;height:40px}
+  .estado{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--oliva-cla);text-align:center;min-height:1.2em}
+  .estado.ruim{color:var(--vermelho)}
+  /* album */
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px}
+  .grade button{border:0;padding:0;aspect-ratio:1;background:var(--creme2);overflow:hidden}
+  .grade img{width:100%;height:100%;object-fit:cover}
+  .vazio{text-align:center;color:var(--oliva-cla);font-style:italic;padding:18px 0}
+  .pix{font-family:var(--mono);font-size:1.15rem;letter-spacing:.06em;text-align:center;margin:.6rem 0 1rem;color:var(--oliva)}
+  /* preview */
+  .preview{max-width:440px;width:100%;text-align:center}
+  .preview .polaroid{transform:rotate(-1.5deg);margin-bottom:22px}
+  .preview .polaroid img{max-height:58vh;margin:0 auto;object-fit:contain}
+  .preview .acoes{display:flex;gap:10px;justify-content:center}
+  .lightbox img{max-height:80vh;max-width:92vw}
+  footer{text-align:center;padding:10px 20px 40px;color:var(--oliva-cla)}
+  .demo{background:var(--oliva-esc);color:var(--papel);text-align:center;font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;padding:6px;position:sticky;top:0;z-index:20}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="demo" id="faixaDemo" hidden>MODO DEMONSTRAÇÃO · AS FOTOS FICAM SÓ NESTE APARELHO</div>
+
+<header class="hero grao">
+  <img src="img/casal.jpg" alt="Vanessa e Cleverson">
+  <div class="topo mono" style="opacity:.9">Bem-vindos ao nosso casamento</div>
+</header>
+
+<div class="titulo">
+  <h1>Vanessa <span class="amp">&amp;</span> Cleverson</h1>
+  <div class="data mono">19 . 12 . 2026 · Piraquara</div>
+</div>
+<div class="divisor">♥</div>
+
+<main>
+  <!-- 1. entrada -->
+  <section class="cartao" id="secEntrar" hidden>
+    <h2>Seja nosso fotógrafo</h2>
+    <p>Você ganhou um filme de <b>12 poses</b> para registrar o nosso dia do seu jeito.</p>
+    <input class="campo" id="nome" placeholder="Seu nome" autocomplete="name" maxlength="40">
+    <button class="btn w100" id="btEntrar">Pegar meu filme</button>
+    <p class="aviso">As fotos passam por aprovação antes de aparecer no telão e no álbum, sempre com o nome de quem fotografou.</p>
+  </section>
+
+  <!-- 2. câmera -->
+  <section class="cartao" id="secCamera" hidden>
+    <div class="rotulo">
+      <div>
+        <div class="mono" style="color:var(--oliva-cla)">Fotógrafo(a)</div>
+        <div style="font-size:1.35rem;font-weight:600" id="quem"></div>
+        <div class="mono" style="color:var(--oliva-cla);margin-top:2px">ISO 1912 · <span id="localTxt"></span></div>
+      </div>
+      <div class="grande" id="restam">12<small> POSES</small></div>
+    </div>
+    <div class="tira"><div class="quadros" id="quadros"></div></div>
+    <div class="disparo">
+      <button class="obturador" id="btFoto" aria-label="Tirar foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FBF9F3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
+      </button>
+      <div class="estado" id="estado">Toque para fotografar</div>
+    </div>
+    <input type="file" id="arquivo" accept="image/*" capture="environment" hidden>
+  </section>
+
+  <!-- 3. bloqueado -->
+  <section class="cartao" id="secBloq" hidden>
+    <h2>Câmera desativada</h2>
+    <p>Este aparelho foi bloqueado pelos noivos. Se acha que foi engano, fale com a equipe da festa.</p>
+  </section>
+
+  <!-- 4. álbum -->
+  <section class="cartao" id="secAlbum">
+    <h2>Álbum da festa</h2>
+    <p class="mono" style="color:var(--oliva-cla)" id="albumQtd">carregando</p>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <!-- 5. lua de mel -->
+  <section class="cartao">
+    <h2>Lua de mel</h2>
+    <p>Se quiser nos presentear, contribua com a nossa lua de mel.</p>
+    <div class="pix">PIX · <span id="pixTxt"></span></div>
+    <button class="btn sec w100" id="btPix">Copiar chave PIX</button>
+  </section>
+</main>
+<footer><img src="img/monograma.png" alt="" style="width:110px;margin:0 auto 6px"><div class="mono">Com amor, V &amp; C</div></footer>
+
+<div class="modal" id="mPreview">
+  <div class="preview">
+    <div class="polaroid"><img id="imgPrev" alt=""><div class="leg" id="legPrev"></div></div>
+    <div class="acoes">
+      <button class="btn sec" id="btDescartar" style="background:var(--papel)">Descartar</button>
+      <button class="btn" id="btEnviar">Revelar ✓</button>
+    </div>
+    <p class="mono" style="color:#cfc9b4;margin-top:14px">Descartar não gasta pose</p>
+  </div>
+</div>
+<div class="modal lightbox" id="mFoto"><div class="polaroid"><img id="imgGrande" alt=""><div class="leg" id="legGrande"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LIM = CONFIG.LIMITE_FOTOS;
+if (API.DEMO) $('faixaDemo').hidden = false;
+$('pixTxt').textContent = CONFIG.PIX_EXIBIR;
+
+// ----- identidade do aparelho e local (mesa / cerimônia) -----
+let deviceId = pegar('vc_device'); if (!deviceId) { deviceId = novoId(); guardar('vc_device', deviceId); }
+const qs = new URLSearchParams(location.search);
+if (qs.get('mesa')) guardar('vc_local', 'Mesa ' + qs.get('mesa').replace(/\D/g, '').slice(0, 3));
+else if (qs.get('local')) guardar('vc_local', { cerimonia: 'Cerimônia', telao: 'Telão' }[qs.get('local')] || 'Festa');
+const local = () => pegar('vc_local') || 'Festa';
+let nome = pegar('vc_nome') || '';
+let srv = { enviadas: 0, limite: LIM, bloqueado: false };
+let minhas = []; try { minhas = JSON.parse(pegar('vc_minhas') || '[]'); } catch (e) {}
+
+// ----- fila offline (IndexedDB) -----
+const idb = (() => {
+  let dbp;
+  function abrir() { return dbp || (dbp = new Promise((ok, erro) => {
+    const r = indexedDB.open('vc_fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fila', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+  })); }
+  async function tx(modo, fn) { const db = await abrir(); return new Promise((ok, erro) => {
+    const t = db.transaction('fila', modo); const req = fn(t.objectStore('fila'));
+    t.oncomplete = () => ok(req && req.result); t.onerror = () => erro(t.error); }); }
+  return { por: v => tx('readwrite', s => s.put(v)), tirar: id => tx('readwrite', s => s.delete(id)), todos: () => tx('readonly', s => s.getAll()) };
+})();
+
+function toast(t, ms) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), ms || 2600); }
+function salvarMinhas() { guardar('vc_minhas', minhas); }
+function usadas() { return Math.max(srv.enviadas + minhas.filter(m => !m.enviada).length, minhas.length); }
+function restam() { return Math.max(0, srv.limite - usadas()); }
+
+function desenhar() {
+  $('secEntrar').hidden = !!nome || srv.bloqueado;
+  $('secCamera').hidden = !nome || srv.bloqueado;
+  $('secBloq').hidden = !srv.bloqueado;
+  $('quem').textContent = nome; $('localTxt').textContent = local();
+  const r = restam();
+  $('restam').innerHTML = r + '<small> ' + (r === 1 ? 'POSE' : 'POSES') + '</small>';
+  const q = $('quadros'); q.innerHTML = '';
+  for (let i = 0; i < Math.max(srv.limite, minhas.length); i++) {
+    const d = document.createElement('div'); d.className = 'q'; const m = minhas[i];
+    if (m) { d.innerHTML = '<img alt="">'; d.firstChild.src = m.thumb; if (!m.enviada) d.classList.add('fila'); }
+    else d.textContent = String(i + 1).padStart(2, '0');
+    q.appendChild(d);
+  }
+  const fila = minhas.filter(m => !m.enviada).length;
+  $('btFoto').disabled = r === 0;
+  if (r === 0 && !fila) setEstado('Seu filme acabou! Obrigado pelas fotos ♥');
+  else if (fila) setEstado(navigator.onLine ? 'Enviando ' + fila + (fila > 1 ? ' fotos' : ' foto') + '…' : 'Sem internet · ' + fila + ' na fila, envio automático', !navigator.onLine);
+  else setEstado(r === srv.limite ? 'Toque para fotografar' : 'Fotos enviadas ✓ · toque para a próxima');
+}
+function setEstado(t, ruim) { $('estado').textContent = t; $('estado').classList.toggle('ruim', !!ruim); }
+
+// ----- entrada -----
+$('btEntrar').onclick = async () => {
+  const n = $('nome').value.trim().replace(/\s+/g, ' ');
+  if (n.length < 2) { toast('Digite seu nome'); $('nome').focus(); return; }
+  nome = n; guardar('vc_nome', nome); desenhar();
+  try { srv = await API.registrar({ deviceId, nome, local: local() }); } catch (e) {}
+  desenhar();
+};
+$('nome').addEventListener('keydown', e => { if (e.key === 'Enter') $('btEntrar').click(); });
+
+// ----- câmera -----
+let pendente = null;
+$('btFoto').onclick = () => { if (restam() > 0) { $('arquivo').value = ''; $('arquivo').click(); } };
+$('arquivo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  setEstado('Revelando…');
+  try {
+    const { grande, mini } = await comprimir(f);
+    pendente = { grande, mini };
+    $('imgPrev').src = 'data:image/jpeg;base64,' + grande; $('legPrev').textContent = nome;
+    $('mPreview').classList.add('on');
+  } catch (err) { toast('Não consegui abrir a foto, tente de novo'); }
+  desenhar();
+};
+$('btDescartar').onclick = () => { pendente = null; $('mPreview').classList.remove('on'); };
+$('btEnviar').onclick = async () => {
+  if (!pendente || restam() <= 0) return;
+  const item = { id: novoId(), deviceId, nome, local: local(), criadoEm: Date.now(), imagem: pendente.grande };
+  minhas.push({ id: item.id, thumb: pendente.mini, enviada: false }); salvarMinhas();
+  pendente = null; $('mPreview').classList.remove('on');
+  try { await idb.por(item); } catch (e) { filaMem.push(item); }
+  toast('Pose ' + minhas.length + ' de ' + srv.limite + ' revelada!');
+  desenhar(); enviarFila();
+};
+
+function comprimir(file) {
+  return new Promise((ok, erro) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const gera = (max, q) => { const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+      const grande = gera(1600, 0.82).split(',')[1], mini = gera(160, 0.6);
+      URL.revokeObjectURL(url); ok({ grande, mini });
+    };
+    img.onerror = erro; img.src = url;
+  });
+}
+
+// ----- envio com reenvio automático -----
+const filaMem = []; let enviando = false;
+async function enviarFila() {
+  if (enviando) return; enviando = true;
+  try {
+    let itens = []; try { itens = await idb.todos(); } catch (e) {}
+    itens = itens.concat(filaMem).sort((a, b) => a.criadoEm - b.criadoEm);
+    for (const it of itens) {
+      let r;
+      try { r = await API.enviar(it); } catch (e) { break; }   // sem internet: tenta depois
+      const m = minhas.find(x => x.id === it.id);
+      if (r.ok) { srv = Object.assign(srv, r); if (m) m.enviada = true; }
+      else if (r.erro === 'bloqueado') { srv.bloqueado = true; }
+      else if (r.erro === 'limite') { if (m) minhas.splice(minhas.indexOf(m), 1); toast('Seu filme já tinha acabado'); }
+      else break;
+      try { await idb.tirar(it.id); } catch (e) {} const k = filaMem.indexOf(it); if (k > -1) filaMem.splice(k, 1);
+      salvarMinhas(); desenhar();
+    }
+  } finally { enviando = false; desenhar(); }
+}
+window.addEventListener('online', enviarFila);
+setInterval(enviarFila, 15000);
+
+// ----- álbum -----
+let albumIds = '';
+async function carregarAlbum() {
+  try {
+    const r = await API.album(); if (!r.ok) return;
+    const fotos = r.fotos.slice().reverse(), ids = fotos.map(f => f.id).join();
+    $('albumQtd').textContent = fotos.length ? fotos.length + (fotos.length > 1 ? ' fotos reveladas' : ' foto revelada') : 'nenhuma foto ainda';
+    if (ids === albumIds) return; albumIds = ids;
+    $('grade').innerHTML = '';
+    fotos.forEach(f => {
+      const b = document.createElement('button'), im = new Image();
+      im.loading = 'lazy'; im.alt = f.nome; im.src = API.urlFoto(f, 400);
+      im.onerror = () => { if (!im.dataset.alt) { im.dataset.alt = 1; im.src = API.urlFotoAlt(f, 400); } };
+      b.appendChild(im); b.onclick = () => abrirFoto(f); $('grade').appendChild(b);
+    });
+  } catch (e) { $('albumQtd').textContent = 'sem conexão'; }
+}
+function abrirFoto(f) {
+  const im = $('imgGrande'); im.onerror = () => { im.onerror = null; im.src = API.urlFotoAlt(f); };
+  im.src = API.urlFoto(f); $('legGrande').textContent = f.nome + ' · ' + f.local; $('mFoto').classList.add('on');
+}
+$('mFoto').onclick = () => $('mFoto').classList.remove('on');
+setInterval(() => { if (!document.hidden) carregarAlbum(); }, 30000);
+
+$('btPix').onclick = async () => {
+  try { await navigator.clipboard.writeText(CONFIG.PIX); toast('Chave PIX copiada ♥'); }
+  catch (e) { toast('Chave PIX: ' + CONFIG.PIX_EXIBIR, 5000); }
+};
+
+// ----- início -----
+(async () => {
+  desenhar(); carregarAlbum();
+  try { const s = await API.status(deviceId); if (s.ok) srv = s; } catch (e) {}
+  desenhar(); enviarFila();
+})();
+</script>
+</body>
+</html>

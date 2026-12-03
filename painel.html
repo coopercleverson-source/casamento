@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · V & C</title>
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+  body{font-size:16px}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .topo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .topo h1{margin:0;font-weight:500;font-size:1.7rem}
+  .chave{display:flex;align-items:center;gap:10px;background:var(--papel);border:1px solid var(--linha);border-radius:999px;padding:6px 14px 6px 8px}
+  .sw{width:44px;height:26px;border-radius:99px;background:var(--linha);position:relative;border:0;transition:.2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+  .sw.on{background:var(--ok)} .sw.on::after{left:21px}
+  .abas{display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding-bottom:4px}
+  .aba{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:.55em 1em;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;white-space:nowrap;color:var(--oliva-esc)}
+  .aba.on{background:var(--oliva);color:var(--papel);border-color:var(--oliva)}
+  .aba b{font-weight:500;margin-left:4px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .item{background:var(--papel);border:1px solid var(--linha);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+  .item .img{aspect-ratio:1;background:var(--creme2);position:relative;cursor:zoom-in}
+  .item .img img{width:100%;height:100%;object-fit:cover}
+  .item .img.borrar img{filter:blur(18px)}
+  .item .img.borrar::after{content:"toque para ver";position:absolute;inset:auto 0 45% 0;text-align:center;font-family:var(--mono);font-size:.7rem;color:#fff;text-shadow:0 1px 3px #000}
+  .info{padding:10px 12px 4px;font-size:.95rem;line-height:1.3}
+  .info .n{font-weight:600;font-size:1.1rem}
+  .info .m{font-family:var(--mono);font-size:.68rem;color:var(--oliva-cla);letter-spacing:.04em;margin-top:2px}
+  .ia{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:.66rem;padding:3px 7px;border-radius:5px;background:var(--creme2)}
+  .ia.APROVAR{background:#E1E8D3;color:var(--ok)} .ia.REPROVAR{background:#F2D9D3;color:var(--vermelho)} .ia.DUVIDA{background:#F3E8C8;color:#7a5d12}
+  .acoes{display:flex;gap:6px;padding:10px 12px 12px;flex-wrap:wrap;margin-top:auto}
+  .acoes .btn{padding:.7em 1em;font-size:.68rem;flex:1}
+  .tab{width:100%;border-collapse:collapse;background:var(--papel);border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+  .tab td,.tab th{padding:10px;border-bottom:1px solid var(--creme2);text-align:left;font-size:.95rem}
+  .tab th{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--oliva-cla);font-weight:400}
+  .tag{font-family:var(--mono);font-size:.62rem;padding:2px 6px;border-radius:4px;background:#F2D9D3;color:var(--vermelho);margin-left:6px}
+  .login{max-width:360px;margin:16vh auto;text-align:center}
+  .campo{width:100%;font-size:1.2rem;padding:.7em;border:1.5px solid var(--linha);border-radius:10px;margin:14px 0;text-align:center;font-family:var(--serif)}
+  .vazio{text-align:center;color:var(--oliva-cla);padding:40px;font-style:italic}
+  .modal img{max-width:94vw;max-height:88vh}
+  .mini{font-family:var(--mono);font-size:.7rem;color:var(--oliva-cla)}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <img src="img/monograma.png" alt="" style="width:120px;margin:0 auto">
+  <h2 style="font-weight:500">Painel dos noivos</h2>
+  <input class="campo" id="senha" type="password" placeholder="Senha">
+  <button class="btn" style="width:100%" id="btLogin">Entrar</button>
+  <p class="mini" id="loginMsg"></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="topo">
+    <h1>Moderação <span class="mini" id="demoTag"></span></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="chave" id="chaveIA"><button class="sw" id="swIA" aria-label="IA aprova"></button><span class="mono" id="txtIA">IA aprova sozinha</span></div>
+      <a class="btn sec" id="lnkPasta" target="_blank" hidden>Baixar tudo (Drive)</a>
+    </div>
+  </div>
+  <div class="abas" id="abas"></div>
+  <div id="conteudo"></div>
+  <p class="mini" style="text-align:center;margin-top:20px">Atualiza sozinho a cada 10 segundos · <span id="hora"></span></p>
+</div>
+<div class="modal" id="mGrande"><img id="imgGrande" alt=""></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let senha = sessionStorage.getItem('vc_senha') || '', dados = null, aba = 'pendente';
+const thumbs = {}, revelar = new Set();
+const ABAS = [['pendente', 'Aguardando'], ['aprovada', 'No telão'], ['quarentena', 'Quarentena'], ['oculta', 'Ocultas'], ['aparelhos', 'Aparelhos']];
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); }
+const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+$('btLogin').onclick = entrar; $('senha').onkeydown = e => { if (e.key === 'Enter') entrar(); };
+async function entrar() {
+  senha = $('senha').value || senha;
+  $('loginMsg').textContent = 'Conferindo…';
+  const r = await API.adminListar(senha).catch(() => ({ ok: false, erro: 'conexão' }));
+  if (!r.ok) { $('loginMsg').textContent = r.erro === 'senha' ? 'Senha incorreta' : 'Erro: ' + r.erro; return; }
+  sessionStorage.setItem('vc_senha', senha);
+  $('login').hidden = true; $('app').hidden = false; $('demoTag').textContent = API.DEMO ? '(demonstração)' : '';
+  dados = r; render(); setInterval(atualizar, 10000);
+}
+async function atualizar() {
+  const r = await API.adminListar(senha).catch(() => null);
+  if (r && r.ok) { dados = r; render(); }
+}
+
+function render() {
+  $('hora').textContent = 'última: ' + hora(Date.now());
+  $('swIA').classList.toggle('on', !!dados.iaAprova);
+  $('chaveIA').style.display = dados.iaAtiva ? '' : 'none';
+  $('txtIA').textContent = dados.iaAprova ? 'IA aprova sozinha' : 'Só aprovação manual';
+  if (dados.pastaUrl) { $('lnkPasta').href = dados.pastaUrl; $('lnkPasta').hidden = false; }
+  const cont = s => dados.fotos.filter(f => f.status === s).length;
+  $('abas').innerHTML = ABAS.map(([k, t]) => `<button class="aba ${k === aba ? 'on' : ''}" data-k="${k}">${t}<b>${k === 'aparelhos' ? dados.aparelhos.length : cont(k)}</b></button>`).join('');
+  $('abas').querySelectorAll('.aba').forEach(b => b.onclick = () => { aba = b.dataset.k; render(); });
+  if (aba === 'aparelhos') return renderAparelhos();
+  const lista = dados.fotos.filter(f => f.status === aba).sort((a, b) => b.criadoEm - a.criadoEm);
+  if (!lista.length) { $('conteudo').innerHTML = '<div class="vazio">Nada por aqui.</div>'; return; }
+  const ap = Object.fromEntries(dados.aparelhos.map(a => [a.deviceId, a]));
+  $('conteudo').innerHTML = '<div class="grade">' + lista.map(f => {
+    const a = ap[f.deviceId] || {}, borrar = (f.status === 'quarentena' || f.iaDecisao === 'REPROVAR') && !revelar.has(f.id);
+    const bts = {
+      pendente:   ['aprovar:Aprovar', 'reprovar:Reprovar:sec'],
+      aprovada:   ['ocultar:Tirar do telão:sec'],
+      quarentena: ['aprovar:Liberar:sec'],
+      oculta:     ['aprovar:Voltar ao telão:sec'],
+    }[f.status] || [];
+    const bloq = a.bloqueado ? `desbloquear:Desbloquear aparelho:sec` : `bloquear:Bloquear aparelho:perigo`;
+    return `<div class="item">
+      <div class="img ${borrar ? 'borrar' : ''}" data-id="${f.id}"><img alt="" id="t_${f.id}"></div>
+      <div class="info"><div class="n">${esc(f.nome)}</div>
+        <div class="m">${esc(f.local)} · ${hora(f.criadoEm)} · aparelho ${esc(String(f.deviceId).slice(-4))}${a.bloqueado ? ' · BLOQUEADO' : ''}</div>
+        ${f.iaDecisao ? `<span class="ia ${f.iaDecisao}">IA: ${esc(f.iaDecisao)}${f.iaMotivo ? ' · ' + esc(f.iaMotivo) : ''}</span>` : (dados.iaAtiva ? '<span class="ia">IA analisando…</span>' : '')}
+      </div>
+      <div class="acoes">${bts.concat([bloq]).map(b => { const [ac, t, cl] = b.split(':'); return `<button class="btn ${cl || ''}" data-ac="${ac}" data-id="${f.id}" data-dev="${esc(f.deviceId)}">${t}</button>`; }).join('')}</div>
+    </div>`;
+  }).join('') + '</div>';
+  lista.forEach(carregarThumb);
+  ligarBotoes();
+  $('conteudo').querySelectorAll('.img').forEach(d => d.onclick = () => {
+    if (d.classList.contains('borrar')) { revelar.add(d.dataset.id); d.classList.remove('borrar'); return; }
+    abrirGrande(d.dataset.id);
+  });
+}
+
+async function carregarThumb(f) {
+  const el = () => $('t_' + f.id);
+  if (thumbs[f.id]) { el() && (el().src = thumbs[f.id]); return; }
+  if (f.status === 'aprovada' && f.fileId) { thumbs[f.id] = API.urlFoto(f, 500); el() && (el().src = thumbs[f.id]); return; }
+  const r = await API.adminImagem(senha, f.id).catch(() => null);
+  if (r && r.ok) { thumbs[f.id] = r.dataUrl; el() && (el().src = r.dataUrl); }
+}
+async function abrirGrande(id) {
+  $('imgGrande').src = thumbs[id] || ''; $('mGrande').classList.add('on');
+  const r = await API.adminImagem(senha, id, true).catch(() => null);
+  if (r && r.ok) $('imgGrande').src = r.dataUrl;
+}
+$('mGrande').onclick = () => $('mGrande').classList.remove('on');
+
+function renderAparelhos() {
+  const porNome = {};
+  dados.aparelhos.forEach(a => { const k = String(a.nome).toLowerCase().trim(); porNome[k] = (porNome[k] || 0) + 1; });
+  const qtd = id => dados.fotos.filter(f => f.deviceId === id).length;
+  const lista = dados.aparelhos.slice().sort((a, b) => b.bloqueado - a.bloqueado || b.enviadas - a.enviadas);
+  $('conteudo').innerHTML = `<table class="tab"><tr><th>Nome</th><th>Local</th><th>Poses</th><th>Aparelho</th><th></th></tr>` +
+    lista.map(a => `<tr><td>${esc(a.nome)}${porNome[String(a.nome).toLowerCase().trim()] > 1 ? '<span class="tag">nome repetido</span>' : ''}${a.bloqueado ? '<span class="tag">bloqueado</span>' : ''}</td>
+      <td>${esc(a.local)}</td><td>${a.enviadas}/${a.limite}</td><td class="mini">${esc(String(a.deviceId).slice(-4))} · ${qtd(a.deviceId)} fotos</td>
+      <td style="white-space:nowrap">${a.bloqueado
+        ? `<button class="btn sec" data-ac="desbloquear" data-dev="${esc(a.deviceId)}">Desbloquear</button>`
+        : `<button class="btn perigo" data-ac="bloquear" data-dev="${esc(a.deviceId)}">Bloquear</button>`}
+        <button class="btn sec" data-ac="mais_poses" data-dev="${esc(a.deviceId)}">+${CONFIG.LIMITE_FOTOS} poses</button></td></tr>`).join('') + '</table>';
+  ligarBotoes();
+}
+
+function ligarBotoes() {
+  $('conteudo').querySelectorAll('[data-ac]').forEach(b => b.onclick = async () => {
+    const ac = b.dataset.ac;
+    if (ac === 'bloquear' && !confirm('Bloquear este aparelho? Ele não envia mais fotos e TODAS as fotos dele vão para a quarentena.')) return;
+    b.disabled = true;
+    const r = await API.adminAcao(senha, { acao: ac, id: b.dataset.id, deviceId: b.dataset.dev }).catch(() => ({ ok: false, erro: 'conexão' }));
+    toast(r.ok ? 'Feito ✓' : 'Erro: ' + r.erro);
+    await atualizar();
+  });
+}
+$('swIA').onclick = async () => {
+  const v = !dados.iaAprova;
+  if (!v || confirm('Deixar a IA aprovar sozinha as fotos normais? Fotos suspeitas continuam vindo para você.')) {
+    await API.adminAcao(senha, { acao: 'modo', valor: v }); toast(v ? 'IA aprovando sozinha' : 'Só aprovação manual'); atualizar();
+  }
+};
+if (senha) { $('senha').value = senha; entrar(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plaquinhas · V & C</title>
+<link rel="stylesheet" href="css/estilo.css">
+<script src="js/qrcode.js"></script>
+<style id="pagina"></style>
+<style>
+  body{background:#d9d4c4}
+  .ctrl{max-width:900px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+  .ctrl label{display:flex;flex-direction:column;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;gap:6px}
+  .ctrl input{font-size:1rem;padding:.6em;border:1px solid var(--linha);border-radius:8px;font-family:var(--serif)}
+  .folhas{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:10px 20px 60px}
+  /* ===== plaquinha de mesa 10 x 15 cm ===== */
+  .placa{width:100mm;height:150mm;background:var(--papel);position:relative;overflow:hidden;color:var(--oliva-esc);
+    display:flex;flex-direction:column;align-items:center;padding:7mm 8mm 6mm;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .placa::before{content:"";position:absolute;inset:3.2mm;border:.3mm solid var(--oliva-cla);pointer-events:none}
+  .placa .ramo{position:absolute;width:30mm;opacity:.9}
+  .placa .r1{top:1mm;left:1mm;transform:rotate(-8deg)} .placa .r2{bottom:1mm;right:1mm;transform:rotate(172deg)}
+  .placa .topo{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:2mm;z-index:1}
+  .placa .vc{width:22mm;height:22mm}
+  .placa .mesa{font-family:var(--mono);text-align:right;line-height:1}
+  .placa .mesa small{display:block;font-size:2.4mm;letter-spacing:.3em;color:var(--oliva-cla);margin-bottom:1mm}
+  .placa .mesa b{font-weight:500;font-size:11mm;color:var(--oliva)}
+  .faixa{width:calc(100% + 16mm);background:var(--oliva);color:var(--papel);font-family:var(--mono);font-size:2.5mm;letter-spacing:.32em;
+    text-align:center;padding:1.6mm 0;margin:3.5mm 0}
+  .titulo{font-size:7.2mm;font-weight:500;line-height:1;text-align:center}
+  .titulo .e{font-size:6mm}
+  .filme{background:#2b2c1d;padding:4mm 5.2mm;border-radius:1mm;position:relative;margin:4mm 0 3.5mm}
+  .filme::before,.filme::after{content:"";position:absolute;top:2.4mm;bottom:2.4mm;width:1.8mm;
+    background:repeating-linear-gradient(180deg,#efe9d8 0 1.6mm,transparent 1.6mm 3.4mm);opacity:.85}
+  .filme::before{left:1.6mm}.filme::after{right:1.6mm}
+  .filme .qr{background:var(--papel);padding:2.2mm}
+  .filme .qr svg{width:46mm;height:46mm;display:block}
+  .passos{font-family:var(--mono);font-size:2.35mm;letter-spacing:.08em;text-transform:uppercase;text-align:center;line-height:1.75;color:var(--oliva)}
+  .rodape{margin-top:auto;text-align:center;font-size:3.3mm;line-height:1.25;z-index:1}
+  .rodape .mono{font-size:2.1mm;color:var(--oliva-cla);margin-top:1mm}
+  /* ===== placa da cerimônia A2 (42 x 59,4 cm) ===== */
+  .grande{width:420mm;height:594mm;background:var(--papel);position:relative;overflow:hidden;color:var(--oliva-esc);
+    display:flex;flex-direction:column;align-items:center;padding:34mm 30mm 26mm;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .grande::before{content:"";position:absolute;inset:12mm;border:1.2mm solid var(--oliva-cla);pointer-events:none}
+  .grande::after{content:"";position:absolute;inset:16mm;border:.4mm solid var(--oliva-cla);pointer-events:none}
+  .grande .ramo{position:absolute;width:120mm}
+  .grande .r1{top:4mm;left:4mm;transform:rotate(-8deg)} .grande .r2{bottom:4mm;right:4mm;transform:rotate(172deg)}
+  .grande .vc{width:95mm;height:95mm}
+  .grande .bv{font-family:var(--mono);font-size:9mm;letter-spacing:.35em;color:var(--oliva-cla);margin-top:10mm}
+  .grande .nomes{font-size:40mm;font-weight:500;line-height:.95;text-align:center;margin-top:6mm}
+  .grande .nomes .amp{display:block;font-size:30mm;line-height:1.15}
+  .grande .faixa{width:calc(100% + 60mm);font-size:10mm;padding:6mm 0;margin:12mm 0 10mm}
+  .grande .chamada{font-size:22mm;font-weight:500;line-height:1}
+  .grande .filme{padding:14mm 18mm;margin:12mm 0;border-radius:3mm}
+  .grande .filme::before,.grande .filme::after{width:6mm;top:8mm;bottom:8mm;background:repeating-linear-gradient(180deg,#efe9d8 0 5.5mm,transparent 5.5mm 12mm)}
+  .grande .filme::before{left:5.5mm}.grande .filme::after{right:5.5mm}
+  .grande .filme .qr{padding:7mm}
+  .grande .filme .qr svg{width:150mm;height:150mm}
+  .grande .passos{font-size:8.6mm;line-height:1.7}
+  .grande .rodape{font-size:12mm}
+  .grande .rodape .mono{font-size:7mm;margin-top:4mm}
+  .tela-escala{transform-origin:top center}
+  @media screen{ .grande{zoom:.42} }
+  @media print{
+    body{background:none} .ctrl{display:none}
+    .folhas{display:block;padding:0} .placa,.grande{box-shadow:none;break-after:page;page-break-after:always;zoom:1}
+    body.so-mesas .grande, body.so-grande .placa{display:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="ctrl">
+  <label>Link do site <input id="url" size="40"></label>
+  <label>Mesas <input id="qtd" type="number" min="1" max="99" value="20" style="width:80px"></label>
+  <button class="btn" id="bt">Gerar</button>
+  <button class="btn sec" id="pMesas">Imprimir plaquinhas</button>
+  <button class="btn sec" id="pGrande">Imprimir placa cerimônia</button>
+  <p class="mono" style="width:100%;margin:0;color:var(--oliva)">No Chrome: Imprimir → Destino "Salvar como PDF" → Margens "Nenhuma" → marcar "Gráficos de fundo". Mande o PDF para a gráfica.</p>
+</div>
+<div class="folhas" id="folhas"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+$('url').value = new URL('index.html', location.href).href;
+
+const VC = `<img class="vc" src="img/monograma.png" alt="">`;
+function ramo(cls) {
+  let s = `<svg class="ramo ${cls}" viewBox="0 0 120 120"><path d="M8 112 C 30 80, 55 50, 112 10" stroke="#6E7148" stroke-width="1.4" fill="none"/>`;
+  [[22,92,-30],[34,78,40],[46,66,-25],[58,54,45],[70,43,-20],[82,33,48],[94,24,-15]].forEach(([x,y,r],i) => {
+    s += `<ellipse cx="${x}" cy="${y}" rx="${9 - i*0.6}" ry="${3.6 - i*0.2}" transform="rotate(${r - 40} ${x} ${y}) translate(${r>0?7:-7} 0)" fill="${i%2?'#8D8F68':'#6E7148'}" opacity=".85"/>`;
+  });
+  [[40,72],[64,49],[88,28],[28,86]].forEach(([x,y]) => s += `<circle cx="${x+6}" cy="${y-6}" r="2" fill="#E9E3D0" stroke="#B8B394" stroke-width=".5"/>`);
+  return s + '</svg>';
+}
+function qr(txt) { const q = qrcode(0, 'Q'); q.addData(txt); q.make();
+  return q.createSvgTag({ margin: 0, scalable: true }).replace(/#000000/g, '#2b2c1d'); }
+
+function gerar() {
+  const base = $('url').value.trim(), n = Math.max(1, Math.min(99, +$('qtd').value || 1));
+  const link = p => base + (base.includes('?') ? '&' : '?') + p;
+  let h = `<div class="grande">${VC}
+    <div class="bv">BEM-VINDOS AO NOSSO CASAMENTO</div>
+    <div class="nomes">Vanessa <span class="amp">&amp;</span> Cleverson</div>
+    <div class="faixa">ISO 1912 · 12 EXP · FILME DE CASAMENTO</div>
+    <div class="chamada">Fotografe a nossa cerimônia</div>
+    <div class="filme"><div class="qr">${qr(link('local=cerimonia'))}</div></div>
+    <div class="passos">1 · Aponte a câmera do celular para o código<br>2 · Digite seu nome · 3 · Você tem 12 poses</div>
+    <div class="rodape">As fotos aparecem no telão da festa<div class="mono">19 . 12 . 2026 · PIRAQUARA</div></div></div>`;
+  for (let i = 1; i <= n; i++) {
+    const m = String(i).padStart(2, '0');
+    h += `<div class="placa">
+      <div class="topo">${VC}<div class="mesa"><small>MESA</small><b>${m}</b></div></div>
+      <div class="faixa">ISO 1912 · 12 EXP</div>
+      <div class="titulo">Seja nosso <span class="e">fotógrafo</span></div>
+      <div class="filme"><div class="qr">${qr(link('mesa=' + i))}</div></div>
+      <div class="passos">1 · Aponte a câmera para o código<br>2 · Digite seu nome<br>3 · Você tem 12 poses. Capriche!</div>
+      <div class="rodape">As fotos aparecem no telão<div class="mono">VANESSA &amp; CLEVERSON · 19.12.2026</div></div></div>`;
+  }
+  $('folhas').innerHTML = h;
+}
+function imprimir(modo) {
+  document.body.className = modo;
+  $('pagina').textContent = modo === 'so-mesas' ? '@page{size:100mm 150mm;margin:0}' : '@page{size:420mm 594mm;margin:0}';
+  setTimeout(() => window.print(), 100);
+}
+$('bt').onclick = gerar; $('pMesas').onclick = () => imprimir('so-mesas'); $('pGrande').onclick = () => imprimir('so-grande');
+document.fonts.ready.then(gerar);
+</script>
+</body>
+</html>
