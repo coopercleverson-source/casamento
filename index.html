@@ -107,7 +107,7 @@
       <div>
         <div class="mono" style="color:var(--oliva-cla)">Fotógrafo(a)</div>
         <div style="font-size:1.35rem;font-weight:600" id="quem"></div>
-        <div class="mono" style="color:var(--oliva-cla);margin-top:2px">ISO 1912 · <span id="localTxt"></span></div>
+        <div class="mono" style="color:var(--oliva-cla);margin-top:2px">ISO 1912 · 12 EXP</div>
       </div>
       <div class="grande" id="restam">12<small> POSES</small></div>
     </div>
@@ -222,7 +222,7 @@ function desenhar() {
   $('secEntrar').hidden = fim || !!nome || srv.bloqueado;
   $('secCamera').hidden = fim || !nome || srv.bloqueado;
   $('secBloq').hidden = fim || !srv.bloqueado;
-  $('quem').textContent = nome; $('localTxt').textContent = local();
+  $('quem').textContent = nome;
   const r = restam();
   $('restam').innerHTML = r + '<small> ' + (r === 1 ? 'POSE' : 'POSES') + '</small>';
   const q = $('quadros'); q.innerHTML = '';

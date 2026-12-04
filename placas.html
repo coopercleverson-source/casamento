@@ -72,17 +72,16 @@
 <body>
 <div class="ctrl">
   <label>Link do site <input id="url" size="40"></label>
-  <label>Mesas <input id="qtd" type="number" min="1" max="99" value="20" style="width:80px"></label>
   <button class="btn" id="bt">Gerar</button>
   <button class="btn sec" id="pMesas">Imprimir plaquinhas</button>
   <button class="btn sec" id="pGrande">Imprimir placa cerimônia</button>
-  <p class="mono" style="width:100%;margin:0;color:var(--oliva)">No Chrome: Imprimir → Destino "Salvar como PDF" → Margens "Nenhuma" → marcar "Gráficos de fundo". Mande o PDF para a gráfica.</p>
+  <p class="mono" style="width:100%;margin:0;color:var(--oliva)">No Chrome: Imprimir → Destino "Salvar como PDF" → Margens "Nenhuma" → marcar "Gráficos de fundo". Mande o PDF para a gráfica e peça uma cópia da plaquinha para cada mesa (todas são iguais).</p>
 </div>
 <div class="folhas" id="folhas"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-$('url').value = new URL('index.html', location.href).href;
+$('url').value = new URL('./', location.href).href;
 
 const VC = `<img class="vc" src="img/monograma.png" alt="">`;
 function ramo(cls) {
@@ -98,23 +97,21 @@ function qr(txt) { const q = qrcode(0, 'M'); q.addData(txt); q.make();
   return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); }
 
 function gerar() {
-  const base = $('url').value.trim(), n = Math.max(1, Math.min(99, +$('qtd').value || 1));
-  const link = p => base + (base.includes('?') ? '&' : '?') + p;
+  const base = $('url').value.trim();   // o mesmo QR serve para a cerimônia e para todas as mesas
   let h = `<div class="grande">${VC}
     <div class="bv">BEM-VINDOS AO NOSSO CASAMENTO</div>
     <div class="nomes">Vanessa <span class="amp">&amp;</span> Cleverson</div>
     <div class="faixa">ISO 1912 · 12 EXP · FILME DE CASAMENTO</div>
     <div class="chamada">Fotografe a nossa cerimônia</div>
-    <div class="filme"><div class="qr">${qr(link('local=cerimonia'))}</div></div>
+    <div class="filme"><div class="qr">${qr(base)}</div></div>
     <div class="passos">1 · Aponte a câmera do celular para o código<br>2 · Digite seu nome · 3 · Você tem 12 poses</div>
     <div class="rodape">As fotos aparecem no telão da festa<div class="mono">19 . 12 . 2026 · PIRAQUARA</div></div></div>`;
-  for (let i = 1; i <= n; i++) {
-    const m = String(i).padStart(2, '0');
+  {
     h += `<div class="placa">
-      <div class="topo">${VC}<div class="mesa"><small>MESA</small><b>${m}</b></div></div>
+      <div class="topo">${VC}<div class="mesa"><small>POSES</small><b>12</b></div></div>
       <div class="faixa">ISO 1912 · 12 EXP</div>
       <div class="titulo">Seja nosso <span class="e">fotógrafo</span></div>
-      <div class="filme"><div class="qr">${qr(link('mesa=' + i))}</div></div>
+      <div class="filme"><div class="qr">${qr(base)}</div></div>
       <div class="passos">1 · Aponte a câmera para o código<br>2 · Digite seu nome<br>3 · Você tem 12 poses. Capriche!</div>
       <div class="rodape">As fotos aparecem no telão<div class="mono">VANESSA &amp; CLEVERSON · 19.12.2026</div></div></div>`;
   }

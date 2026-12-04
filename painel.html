@@ -58,7 +58,7 @@
     <h1>Moderação <span class="mini" id="demoTag"></span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <div class="chave" id="chaveIA"><button class="sw" id="swIA" aria-label="IA aprova"></button><span class="mono" id="txtIA">IA aprova sozinha</span></div>
-      <div class="chave"><button class="sw" id="swFim" aria-label="Festa encerrada"></button><span class="mono" id="txtFim">Câmera aberta</span></div>
+      <div class="chave"><button class="sw" id="swFim" aria-label="Festa encerrada"></button><span class="mono" id="txtFim">Festa encerrada</span></div>
       <a class="btn sec" id="lnkPasta" target="_blank" hidden>Baixar tudo (Drive)</a>
       <button class="btn perigo" id="btZerar">Zerar tudo</button>
     </div>
@@ -120,7 +120,6 @@ function render() {
       : '<b style="color:var(--vermelho)">Limite de US$ ' + L.toFixed(2) + ' atingido: IA desligada, aprove as fotos manualmente</b>';
   } else $('gasto').textContent = '';
   $('swFim').classList.toggle('on', !!dados.encerrado);
-  $('txtFim').textContent = dados.encerrado ? 'Festa encerrada' : 'Câmera aberta';
   if (dados.pastaUrl) { $('lnkPasta').href = dados.pastaUrl; $('lnkPasta').hidden = false; }
   const cont = s => dados.fotos.filter(f => f.status === s).length;
   $('abas').innerHTML = ABAS.map(([k, t]) => `<button class="aba ${k === aba ? 'on' : ''}" data-k="${k}">${t}<b>${k === 'aparelhos' ? dados.aparelhos.length : cont(k)}</b></button>`).join('');
