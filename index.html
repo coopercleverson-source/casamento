@@ -12,7 +12,8 @@
   .hero{position:relative;height:74vh;min-height:460px;max-height:760px;overflow:hidden}
   .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
   .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(245,241,230,0) 45%,rgba(245,241,230,.75) 80%,var(--creme) 100%)}
-   .hero .topo{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:2;color:var(--papel)}
+  @media (min-width:700px){ .hero{max-width:620px;margin:0 auto;height:82vh;max-height:860px} .hero img{object-position:50% 30%} }
+  .hero .topo{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:2;color:var(--papel)}
   .titulo{position:relative;z-index:3;text-align:center;margin-top:-150px;padding:0 20px}
   .titulo h1{font-weight:500;font-size:3.1rem;line-height:.95;margin:0;letter-spacing:.01em}
   .titulo h1 .amp{display:block;font-size:2.6rem;line-height:1;margin:.05em 0}
@@ -115,20 +116,21 @@
     <p>Este aparelho foi bloqueado pelos noivos. Se acha que foi engano, fale com a equipe da festa.</p>
   </section>
 
-  <!-- 4. álbum -->
+  <!-- 4. lua de mel -->
+  <section class="cartao">
+    <h2>Lua de mel</h2>
+    <p>Se quiser nos presentear, contribua com a nossa lua de mel.</p>
+    <button class="btn sec w100" id="btPix" style="margin-top:.8rem">Copiar chave PIX</button>
+  </section>
+
+  <!-- 5. álbum -->
   <section class="cartao" id="secAlbum">
     <h2>Álbum da festa</h2>
     <p class="mono" style="color:var(--oliva-cla)" id="albumQtd">carregando</p>
     <div class="grade" id="grade"></div>
+    <button class="btn sec w100" id="btMais" style="margin-top:14px" hidden>Ver mais fotos</button>
   </section>
 
-  <!-- 5. lua de mel -->
-  <section class="cartao">
-    <h2>Lua de mel</h2>
-    <p>Se quiser nos presentear, contribua com a nossa lua de mel.</p>
-    <div class="pix">PIX · <span id="pixTxt"></span></div>
-    <button class="btn sec w100" id="btPix">Copiar chave PIX</button>
-  </section>
 </main>
 <footer><img src="img/monograma.png" alt="" style="width:110px;margin:0 auto 6px"><div class="mono">Com amor, V &amp; C</div></footer>
 
@@ -151,7 +153,6 @@
 const $ = id => document.getElementById(id);
 const LIM = CONFIG.LIMITE_FOTOS;
 if (API.DEMO) $('faixaDemo').hidden = false;
-$('pixTxt').textContent = CONFIG.PIX_EXIBIR;
 
 // ----- identidade do aparelho e local (mesa / cerimônia) -----
 let deviceId = pegar('vc_device'); if (!deviceId) { deviceId = novoId(); guardar('vc_device', deviceId); }
@@ -204,12 +205,23 @@ function desenhar() {
 }
 function setEstado(t, ruim) { $('estado').textContent = t; $('estado').classList.toggle('ruim', !!ruim); }
 
+function aplicarStatus(r) {
+  if (r && r.rodada && r.rodada !== pegar('vc_rodada')) {   // os noivos zeraram tudo: começa um filme novo
+    guardar('vc_rodada', r.rodada);
+    if (minhas.length || nome) {
+      minhas = []; salvarMinhas(); nome = ''; try { localStorage.removeItem('vc_nome'); } catch (e) {}
+      idb.todos().then(l => l.forEach(i => idb.tirar(i.id))).catch(() => {}); filaMem.length = 0;
+    }
+  }
+  srv = Object.assign(srv, r);
+}
+
 // ----- entrada -----
 $('btEntrar').onclick = async () => {
   const n = $('nome').value.trim().replace(/\s+/g, ' ');
   if (n.length < 2) { toast('Digite seu nome'); $('nome').focus(); return; }
   nome = n; guardar('vc_nome', nome); desenhar();
-  try { srv = await API.registrar({ deviceId, nome, local: local() }); } catch (e) {}
+  try { aplicarStatus(await API.registrar({ deviceId, nome, local: local() })); } catch (e) {}
   desenhar();
 };
 $('nome').addEventListener('keydown', e => { if (e.key === 'Enter') $('btEntrar').click(); });
@@ -264,7 +276,7 @@ async function enviarFila() {
       let r;
       try { r = await API.enviar(it); } catch (e) { break; }   // sem internet: tenta depois
       const m = minhas.find(x => x.id === it.id);
-      if (r.ok) { srv = Object.assign(srv, r); if (m) m.enviada = true; }
+      if (r.ok) { aplicarStatus(r); if (m) m.enviada = true; }
       else if (r.erro === 'bloqueado') { srv.bloqueado = true; }
       else if (r.erro === 'limite') { if (m) minhas.splice(minhas.indexOf(m), 1); toast('Seu filme já tinha acabado'); }
       else break;
@@ -277,25 +289,29 @@ window.addEventListener('online', enviarFila);
 setInterval(enviarFila, 15000);
 
 // ----- álbum -----
-let albumIds = '';
+let albumIds = '', albumFotos = [], mostrar = 24;
 async function carregarAlbum() {
   try {
     const r = await API.album(); if (!r.ok) return;
     const fotos = r.fotos.slice().reverse(), ids = fotos.map(f => f.id).join();
     $('albumQtd').textContent = fotos.length ? fotos.length + (fotos.length > 1 ? ' fotos reveladas' : ' foto revelada') : 'nenhuma foto ainda';
-    if (ids === albumIds) return; albumIds = ids;
+    if (ids === albumIds) return; albumIds = ids; albumFotos = fotos; desenharAlbum();
+  } catch (e) { $('albumQtd').textContent = 'sem conexão'; }
+}
+function desenharAlbum() {
     $('grade').innerHTML = '';
-    fotos.forEach(f => {
+    albumFotos.slice(0, mostrar).forEach(f => {
       const b = document.createElement('button'), im = new Image();
       im.loading = 'lazy'; im.alt = f.nome; im.src = API.urlFoto(f, 400);
       im.onerror = () => { if (!im.dataset.alt) { im.dataset.alt = 1; im.src = API.urlFotoAlt(f, 400); } };
       b.appendChild(im); b.onclick = () => abrirFoto(f); $('grade').appendChild(b);
     });
-  } catch (e) { $('albumQtd').textContent = 'sem conexão'; }
+    $('btMais').hidden = albumFotos.length <= mostrar;
 }
+$('btMais').onclick = () => { mostrar += 24; desenharAlbum(); };
 function abrirFoto(f) {
   const im = $('imgGrande'); im.onerror = () => { im.onerror = null; im.src = API.urlFotoAlt(f); };
-  im.src = API.urlFoto(f); $('legGrande').textContent = f.nome + ' · ' + f.local; $('mFoto').classList.add('on');
+  im.src = API.urlFoto(f); $('legGrande').textContent = f.nome; $('mFoto').classList.add('on');
 }
 $('mFoto').onclick = () => $('mFoto').classList.remove('on');
 setInterval(() => { if (!document.hidden) carregarAlbum(); }, 30000);
@@ -308,7 +324,7 @@ $('btPix').onclick = async () => {
 // ----- início -----
 (async () => {
   desenhar(); carregarAlbum();
-  try { const s = await API.status(deviceId); if (s.ok) srv = s; } catch (e) {}
+  try { const s = await API.status(deviceId); if (s.ok) aplicarStatus(s); } catch (e) {}
   desenhar(); enviarFila();
 })();
 </script>

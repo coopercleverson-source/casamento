@@ -33,8 +33,8 @@
   .filme::before,.filme::after{content:"";position:absolute;top:2.4mm;bottom:2.4mm;width:1.8mm;
     background:repeating-linear-gradient(180deg,#efe9d8 0 1.6mm,transparent 1.6mm 3.4mm);opacity:.85}
   .filme::before{left:1.6mm}.filme::after{right:1.6mm}
-  .filme .qr{background:var(--papel);padding:2.2mm}
-  .filme .qr svg{width:46mm;height:46mm;display:block}
+  .filme .qr{background:#fff;padding:0;border-radius:.6mm}
+  .filme .qr svg{width:52mm;height:52mm;display:block}
   .passos{font-family:var(--mono);font-size:2.35mm;letter-spacing:.08em;text-transform:uppercase;text-align:center;line-height:1.75;color:var(--oliva)}
   .rodape{margin-top:auto;text-align:center;font-size:3.3mm;line-height:1.25;z-index:1}
   .rodape .mono{font-size:2.1mm;color:var(--oliva-cla);margin-top:1mm}
@@ -54,8 +54,8 @@
   .grande .filme{padding:14mm 18mm;margin:12mm 0;border-radius:3mm}
   .grande .filme::before,.grande .filme::after{width:6mm;top:8mm;bottom:8mm;background:repeating-linear-gradient(180deg,#efe9d8 0 5.5mm,transparent 5.5mm 12mm)}
   .grande .filme::before{left:5.5mm}.grande .filme::after{right:5.5mm}
-  .grande .filme .qr{padding:7mm}
-  .grande .filme .qr svg{width:150mm;height:150mm}
+  .grande .filme .qr{padding:0;border-radius:2mm}
+  .grande .filme .qr svg{width:170mm;height:170mm}
   .grande .passos{font-size:8.6mm;line-height:1.7}
   .grande .rodape{font-size:12mm}
   .grande .rodape .mono{font-size:7mm;margin-top:4mm}
@@ -93,8 +93,9 @@ function ramo(cls) {
   [[40,72],[64,49],[88,28],[28,86]].forEach(([x,y]) => s += `<circle cx="${x+6}" cy="${y-6}" r="2" fill="#E9E3D0" stroke="#B8B394" stroke-width=".5"/>`);
   return s + '</svg>';
 }
-function qr(txt) { const q = qrcode(0, 'Q'); q.addData(txt); q.make();
-  return q.createSvgTag({ margin: 0, scalable: true }).replace(/#000000/g, '#2b2c1d'); }
+// QR em preto puro com margem branca de 4 módulos (padrão exigido pelos leitores de celular)
+function qr(txt) { const q = qrcode(0, 'M'); q.addData(txt); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); }
 
 function gerar() {
   const base = $('url').value.trim(), n = Math.max(1, Math.min(99, +$('qtd').value || 1));

@@ -80,7 +80,7 @@ async function proxima() {
   if (trocando) return; trocando = true; clearTimeout(timer);
   const { f, nova } = escolher();
   let im, leg, hr = '';
-  if (f) { im = await carregar(API.urlFoto(f, 1600), f.fileId ? API.urlFotoAlt(f, 1600) : null); leg = f.nome + (f.local ? ' · ' + f.local : ''); hr = hora(f.criadoEm); }
+  if (f) { im = await carregar(API.urlFoto(f, 1600), f.fileId ? API.urlFotoAlt(f, 1600) : null); leg = f.nome; hr = hora(f.criadoEm); }
   if (!im) { im = await carregar('img/casal.jpg'); leg = 'Vanessa & Cleverson'; }
   if (f) { recentes.push(f.id); if (recentes.length > Math.min(10, Math.floor(todas.length / 2))) recentes.shift(); }
   mostrar(im, leg, hr, nova);

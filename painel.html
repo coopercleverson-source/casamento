@@ -59,13 +59,26 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <div class="chave" id="chaveIA"><button class="sw" id="swIA" aria-label="IA aprova"></button><span class="mono" id="txtIA">IA aprova sozinha</span></div>
       <a class="btn sec" id="lnkPasta" target="_blank" hidden>Baixar tudo (Drive)</a>
+      <button class="btn perigo" id="btZerar">Zerar tudo</button>
     </div>
   </div>
+  <div class="mini" id="gasto" style="margin:-4px 0 8px"></div>
   <div class="abas" id="abas"></div>
   <div id="conteudo"></div>
   <p class="mini" style="text-align:center;margin-top:20px">Atualiza sozinho a cada 10 segundos · <span id="hora"></span></p>
 </div>
 <div class="modal" id="mGrande"><img id="imgGrande" alt=""></div>
+<div class="modal" id="mZerar">
+  <div style="background:var(--papel);border-radius:12px;padding:26px 22px;max-width:420px;width:100%;text-align:center">
+    <h2 style="margin:0 0 .4rem;font-weight:500">Zerar tudo?</h2>
+    <p style="margin:.4rem 0">Isso apaga <b>todas as fotos</b> e <b>todos os aparelhos</b> (inclusive os bloqueados). O telão e o álbum ficam vazios e cada celular volta a ter 12 poses.</p>
+    <p class="mini">As fotos vão para a lixeira do Google Drive e podem ser recuperadas por 30 dias.</p>
+    <p style="margin:1rem 0 .3rem">Para confirmar, digite <b>APAGAR</b>:</p>
+    <input class="campo" id="txtZerar" autocomplete="off" style="margin:.3rem 0 1rem">
+    <div style="display:flex;gap:8px"><button class="btn sec" style="flex:1" id="btZerarNao">Cancelar</button>
+      <button class="btn perigo" style="flex:1" id="btZerarSim" disabled>Apagar tudo</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="js/config.js"></script>
@@ -99,6 +112,12 @@ function render() {
   $('swIA').classList.toggle('on', !!dados.iaAprova);
   $('chaveIA').style.display = dados.iaAtiva ? '' : 'none';
   $('txtIA').textContent = dados.iaAprova ? 'IA aprova sozinha' : 'Só aprovação manual';
+  if (dados.iaConfigurada) {
+    const g = Number(dados.gastoUsd || 0), L = Number(dados.limiteUsd || 5);
+    $('gasto').innerHTML = dados.iaAtiva
+      ? 'IA: ' + (dados.analises || 0) + ' fotos analisadas · gasto estimado US$ ' + g.toFixed(2) + ' de ' + L.toFixed(2)
+      : '<b style="color:var(--vermelho)">Limite de US$ ' + L.toFixed(2) + ' atingido: IA desligada, aprove as fotos manualmente</b>';
+  } else $('gasto').textContent = '';
   if (dados.pastaUrl) { $('lnkPasta').href = dados.pastaUrl; $('lnkPasta').hidden = false; }
   const cont = s => dados.fotos.filter(f => f.status === s).length;
   $('abas').innerHTML = ABAS.map(([k, t]) => `<button class="aba ${k === aba ? 'on' : ''}" data-k="${k}">${t}<b>${k === 'aparelhos' ? dados.aparelhos.length : cont(k)}</b></button>`).join('');
@@ -120,7 +139,7 @@ function render() {
       <div class="img ${borrar ? 'borrar' : ''}" data-id="${f.id}"><img alt="" id="t_${f.id}"></div>
       <div class="info"><div class="n">${esc(f.nome)}</div>
         <div class="m">${esc(f.local)} · ${hora(f.criadoEm)} · aparelho ${esc(String(f.deviceId).slice(-4))}${a.bloqueado ? ' · BLOQUEADO' : ''}</div>
-        ${f.iaDecisao ? `<span class="ia ${f.iaDecisao}">IA: ${esc(f.iaDecisao)}${f.iaMotivo ? ' · ' + esc(f.iaMotivo) : ''}</span>` : (dados.iaAtiva ? '<span class="ia">IA analisando…</span>' : '')}
+        ${f.iaDecisao ? `<span class="ia ${f.iaDecisao}">IA: ${esc(f.iaDecisao)}${f.iaMotivo ? ' · ' + esc(f.iaMotivo) : ''}</span>` : (dados.iaAtiva ? '<span class="ia">IA analisando…</span>' : '<span class="ia">aguardando você</span>')}
       </div>
       <div class="acoes">${bts.concat([bloq]).map(b => { const [ac, t, cl] = b.split(':'); return `<button class="btn ${cl || ''}" data-ac="${ac}" data-id="${f.id}" data-dev="${esc(f.deviceId)}">${t}</button>`; }).join('')}</div>
     </div>`;
@@ -177,6 +196,16 @@ $('swIA').onclick = async () => {
   if (!v || confirm('Deixar a IA aprovar sozinha as fotos normais? Fotos suspeitas continuam vindo para você.')) {
     await API.adminAcao(senha, { acao: 'modo', valor: v }); toast(v ? 'IA aprovando sozinha' : 'Só aprovação manual'); atualizar();
   }
+};
+$('btZerar').onclick = () => { $('txtZerar').value = ''; $('btZerarSim').disabled = true; $('mZerar').classList.add('on'); $('txtZerar').focus(); };
+$('btZerarNao').onclick = () => $('mZerar').classList.remove('on');
+$('txtZerar').oninput = () => $('btZerarSim').disabled = $('txtZerar').value.trim().toUpperCase() !== 'APAGAR';
+$('btZerarSim').onclick = async () => {
+  $('btZerarSim').disabled = true; $('btZerarSim').textContent = 'Apagando…';
+  const r = await API.adminAcao(senha, { acao: 'limpar_tudo', confirmar: 'APAGAR' }).catch(() => ({ ok: false, erro: 'conexão' }));
+  $('btZerarSim').textContent = 'Apagar tudo'; $('mZerar').classList.remove('on');
+  toast(r.ok ? 'Tudo zerado ✓ ' + (r.apagadas != null ? r.apagadas + ' fotos na lixeira' : '') : 'Erro: ' + r.erro);
+  Object.keys(thumbs).forEach(k => delete thumbs[k]); atualizar();
 };
 if (senha) { $('senha').value = senha; entrar(); }
 </script>
