@@ -58,6 +58,7 @@
     <h1>Moderação <span class="mini" id="demoTag"></span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <div class="chave" id="chaveIA"><button class="sw" id="swIA" aria-label="IA aprova"></button><span class="mono" id="txtIA">IA aprova sozinha</span></div>
+      <div class="chave"><button class="sw" id="swFim" aria-label="Festa encerrada"></button><span class="mono" id="txtFim">Câmera aberta</span></div>
       <a class="btn sec" id="lnkPasta" target="_blank" hidden>Baixar tudo (Drive)</a>
       <button class="btn perigo" id="btZerar">Zerar tudo</button>
     </div>
@@ -85,7 +86,7 @@
 <script src="js/api.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let senha = sessionStorage.getItem('vc_senha') || '', dados = null, aba = 'pendente';
+let senha = sessionStorage.getItem('vc_senha') || '', dados = null, aba = 'pendente', limite = 40, assinatura = '';
 const thumbs = {}, revelar = new Set();
 const ABAS = [['pendente', 'Aguardando'], ['aprovada', 'No telão'], ['quarentena', 'Quarentena'], ['oculta', 'Ocultas'], ['aparelhos', 'Aparelhos']];
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); }
@@ -104,7 +105,7 @@ async function entrar() {
 }
 async function atualizar() {
   const r = await API.adminListar(senha).catch(() => null);
-  if (r && r.ok) { dados = r; render(); }
+  if (r && r.ok) { const sig = JSON.stringify(r); if (sig === assinatura) return; assinatura = sig; dados = r; render(); }
 }
 
 function render() {
@@ -118,12 +119,15 @@ function render() {
       ? 'IA: ' + (dados.analises || 0) + ' fotos analisadas · gasto estimado US$ ' + g.toFixed(2) + ' de ' + L.toFixed(2)
       : '<b style="color:var(--vermelho)">Limite de US$ ' + L.toFixed(2) + ' atingido: IA desligada, aprove as fotos manualmente</b>';
   } else $('gasto').textContent = '';
+  $('swFim').classList.toggle('on', !!dados.encerrado);
+  $('txtFim').textContent = dados.encerrado ? 'Festa encerrada' : 'Câmera aberta';
   if (dados.pastaUrl) { $('lnkPasta').href = dados.pastaUrl; $('lnkPasta').hidden = false; }
   const cont = s => dados.fotos.filter(f => f.status === s).length;
   $('abas').innerHTML = ABAS.map(([k, t]) => `<button class="aba ${k === aba ? 'on' : ''}" data-k="${k}">${t}<b>${k === 'aparelhos' ? dados.aparelhos.length : cont(k)}</b></button>`).join('');
-  $('abas').querySelectorAll('.aba').forEach(b => b.onclick = () => { aba = b.dataset.k; render(); });
+  $('abas').querySelectorAll('.aba').forEach(b => b.onclick = () => { aba = b.dataset.k; limite = 40; render(); });
   if (aba === 'aparelhos') return renderAparelhos();
-  const lista = dados.fotos.filter(f => f.status === aba).sort((a, b) => b.criadoEm - a.criadoEm);
+  const todas = dados.fotos.filter(f => f.status === aba).sort((a, b) => b.criadoEm - a.criadoEm);
+  const lista = todas.slice(0, limite);
   if (!lista.length) { $('conteudo').innerHTML = '<div class="vazio">Nada por aqui.</div>'; return; }
   const ap = Object.fromEntries(dados.aparelhos.map(a => [a.deviceId, a]));
   $('conteudo').innerHTML = '<div class="grade">' + lista.map(f => {
@@ -143,7 +147,8 @@ function render() {
       </div>
       <div class="acoes">${bts.concat([bloq]).map(b => { const [ac, t, cl] = b.split(':'); return `<button class="btn ${cl || ''}" data-ac="${ac}" data-id="${f.id}" data-dev="${esc(f.deviceId)}">${t}</button>`; }).join('')}</div>
     </div>`;
-  }).join('') + '</div>';
+  }).join('') + '</div>' + (todas.length > limite ? `<div style="text-align:center;margin-top:16px"><button class="btn sec" id="btMaisP">Ver mais (${todas.length - limite} restantes)</button></div>` : '');
+  if ($('btMaisP')) $('btMaisP').onclick = () => { limite += 40; render(); };
   lista.forEach(carregarThumb);
   ligarBotoes();
   $('conteudo').querySelectorAll('.img').forEach(d => d.onclick = () => {
@@ -188,9 +193,14 @@ function ligarBotoes() {
     b.disabled = true;
     const r = await API.adminAcao(senha, { acao: ac, id: b.dataset.id, deviceId: b.dataset.dev }).catch(() => ({ ok: false, erro: 'conexão' }));
     toast(r.ok ? 'Feito ✓' : 'Erro: ' + r.erro);
-    await atualizar();
+    assinatura = ''; await atualizar();
   });
 }
+$('swFim').onclick = async () => {
+  const v = !dados.encerrado;
+  if (!confirm(v ? 'Encerrar a festa? A câmera fecha para todos e a página vira o álbum de agradecimento.' : 'Reabrir a câmera para os convidados?')) return;
+  await API.adminAcao(senha, { acao: 'encerrar', valor: v }); toast(v ? 'Festa encerrada ♥' : 'Câmera reaberta'); atualizar();
+};
 $('swIA').onclick = async () => {
   const v = !dados.iaAprova;
   if (!v || confirm('Deixar a IA aprovar sozinha as fotos normais? Fotos suspeitas continuam vindo para você.')) {

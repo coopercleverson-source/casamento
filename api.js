@@ -18,6 +18,7 @@ const API = (() => {
     if (f.dataUrl) return f.dataUrl;
     return 'https://drive.google.com/thumbnail?id=' + f.fileId + '&sz=w' + (tam || 1600);
   }
+  function urlBaixar(f) { return f.dataUrl || ('https://drive.google.com/uc?export=download&id=' + f.fileId); }
   function urlFotoAlt(f, tam) { return 'https://lh3.googleusercontent.com/d/' + f.fileId + '=w' + (tam || 1600); }
 
   // ---------- modo demonstração ----------
@@ -29,7 +30,7 @@ const API = (() => {
   const demo = {
     status(deviceId) {
       const a = db.ler('aparelhos', {})[deviceId];
-      return { ok: true, registrado: !!a, enviadas: a ? a.enviadas : 0, limite: a ? LIMITE + (a.extra || 0) : LIMITE, bloqueado: !!(a && a.bloqueado), rodada: db.ler('rodada', '') };
+      return { ok: true, registrado: !!a, enviadas: a ? a.enviadas : 0, limite: a ? LIMITE + (a.extra || 0) : LIMITE, bloqueado: !!(a && a.bloqueado), rodada: db.ler('rodada', ''), encerrado: db.ler('encerrado', false) };
     },
     registrar(q) {
       const ap = db.ler('aparelhos', {});
@@ -41,6 +42,7 @@ const API = (() => {
       if (fotos.some(f => f.id === q.id)) return Object.assign(demo.status(q.deviceId), { duplicada: true });
       const a = ap[q.deviceId] || (ap[q.deviceId] = { nome: q.nome, local: q.local, enviadas: 0, extra: 0, bloqueado: false });
       if (a.bloqueado) return { ok: false, erro: 'bloqueado' };
+      if (db.ler('encerrado', false)) return { ok: false, erro: 'encerrado' };
       if (a.enviadas >= LIMITE + (a.extra || 0)) return { ok: false, erro: 'limite' };
       a.enviadas++;
       fotos.push({ id: q.id, deviceId: q.deviceId, nome: q.nome, local: q.local, criadoEm: q.criadoEm, status: 'pendente',
@@ -54,18 +56,19 @@ const API = (() => {
       return demo.status(q.deviceId);
     },
     album() {
-      return { ok: true, fotos: db.ler('fotos', []).filter(f => f.status === 'aprovada').sort((a, b) => (a.aprovadoEm || 0) - (b.aprovadoEm || 0)) };
+      return { ok: true, encerrado: db.ler('encerrado', false), fotos: db.ler('fotos', []).filter(f => f.status === 'aprovada').sort((a, b) => (a.aprovadoEm || 0) - (b.aprovadoEm || 0)) };
     },
     adminListar() {
       const ap = db.ler('aparelhos', {});
-      return { ok: true, fotos: db.ler('fotos', []), iaAtiva: true, iaAprova: db.ler('iaAprova', true), pastaUrl: '',
+      return { ok: true, fotos: db.ler('fotos', []), iaAtiva: true, iaAprova: db.ler('iaAprova', true), encerrado: db.ler('encerrado', false), pastaUrl: '',
                aparelhos: Object.keys(ap).map(k => ({ deviceId: k, nome: ap[k].nome, local: ap[k].local, enviadas: ap[k].enviadas,
                                                     limite: LIMITE + (ap[k].extra || 0), bloqueado: ap[k].bloqueado })) };
     },
     adminAcao(q) {
       const fotos = db.ler('fotos', []), ap = db.ler('aparelhos', {});
       if (q.acao === 'modo') { db.gravar('iaAprova', !!q.valor); return { ok: true }; }
-      if (q.acao === 'limpar_tudo') { const n = fotos.length; db.gravar('fotos', []); db.gravar('aparelhos', {}); db.gravar('rodada', String(Date.now())); return { ok: true, apagadas: n }; }
+      if (q.acao === 'encerrar') { db.gravar('encerrado', !!q.valor); return { ok: true }; }
+      if (q.acao === 'limpar_tudo') { db.gravar('encerrado', false); const n = fotos.length; db.gravar('fotos', []); db.gravar('aparelhos', {}); db.gravar('rodada', String(Date.now())); return { ok: true, apagadas: n }; }
       const mapa = { aprovar: 'aprovada', reprovar: 'quarentena', ocultar: 'oculta' };
       if (mapa[q.acao]) { const f = fotos.find(x => x.id === q.id); f.status = mapa[q.acao]; if (q.acao === 'aprovar') f.aprovadoEm = Date.now(); }
       const a = ap[q.deviceId];
@@ -78,7 +81,7 @@ const API = (() => {
   const atraso = v => new Promise(r => setTimeout(() => r(v), 250));
 
   return {
-    DEMO, urlFoto, urlFotoAlt,
+    DEMO, urlFoto, urlFotoAlt, urlBaixar,
     status: id => DEMO ? atraso(demo.status(id)) : get({ action: 'status', deviceId: id }),
     registrar: q => DEMO ? atraso(demo.registrar(q)) : post(Object.assign({ action: 'registrar' }, q)),
     enviar: q => DEMO ? atraso(demo.enviar(q)) : post(Object.assign({ action: 'enviar' }, q)),

@@ -63,6 +63,17 @@
   .lightbox img{max-height:80vh;max-width:92vw}
   footer{text-align:center;padding:10px 20px 40px;color:var(--oliva-cla)}
   .demo{background:var(--oliva-esc);color:var(--papel);text-align:center;font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;padding:6px;position:sticky;top:0;z-index:20}
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .chip{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:.55em 1em;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--oliva-esc)}
+  .chip.on{background:var(--oliva);color:var(--papel);border-color:var(--oliva)}
+  .dicaIOS{background:#EEF0E2;border:1px solid #CFD3B4;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:1rem;line-height:1.35;text-align:center;color:var(--oliva-esc)}
+  .grade button{position:relative}
+  .grade button.marcada::after{content:"✓";position:absolute;inset:0;background:rgba(51,54,31,.55);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px var(--oliva)}
+  .barraSel{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--oliva-esc);color:var(--papel);display:flex;align-items:center;gap:8px;padding:12px max(14px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
+  .barraSel span{flex:1;font-family:var(--mono);font-size:.75rem;letter-spacing:.06em}
+  .barraSel .btn{padding:.8em 1.1em;font-size:.7rem}
+  .barraSel .btn.sec{color:var(--papel);box-shadow:inset 0 0 0 1.5px var(--papel)}
+  .barraSel .btn.claro{background:var(--papel);color:var(--oliva-esc)}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -116,6 +127,12 @@
     <p>Este aparelho foi bloqueado pelos noivos. Se acha que foi engano, fale com a equipe da festa.</p>
   </section>
 
+  <!-- 3b. pós-festa -->
+  <section class="cartao" id="secFim" hidden>
+    <h2>Obrigado por fazer parte do nosso dia ♥</h2>
+    <p>A câmera foi encerrada. Aqui embaixo estão todas as fotos que vocês revelaram. Toque em uma foto para ver grande e baixar.</p>
+  </section>
+
   <!-- 4. lua de mel -->
   <section class="cartao">
     <h2>Lua de mel</h2>
@@ -127,6 +144,12 @@
   <section class="cartao" id="secAlbum">
     <h2>Álbum da festa</h2>
     <p class="mono" style="color:var(--oliva-cla)" id="albumQtd">carregando</p>
+    <div class="dicaIOS" id="dicaIOS" hidden>📲 <b>No iPhone:</b> para salvar na sua galeria, toque na foto e depois <b>segure o dedo sobre ela → Salvar na Fotos</b>.</div>
+    <div class="filtros">
+      <button class="chip on" data-f="todas">Todas</button>
+      <button class="chip" data-f="minhas">Minhas fotos</button>
+      <button class="chip" id="btSel">Selecionar</button>
+    </div>
     <div class="grade" id="grade"></div>
     <button class="btn sec w100" id="btMais" style="margin-top:14px" hidden>Ver mais fotos</button>
   </section>
@@ -144,7 +167,17 @@
     <p class="mono" style="color:#cfc9b4;margin-top:14px">Descartar não gasta pose</p>
   </div>
 </div>
-<div class="modal lightbox" id="mFoto"><div class="polaroid"><img id="imgGrande" alt=""><div class="leg" id="legGrande"></div></div></div>
+<div class="modal lightbox" id="mFoto"><div style="text-align:center"><div class="polaroid"><img id="imgGrande" alt=""><div class="leg" id="legGrande"></div></div>
+  <p class="mono" id="dicaIOSFoto" hidden style="color:#efe9d8;margin:16px 0 0;line-height:1.6">iPhone: segure o dedo sobre a foto<br>e toque em "Salvar na Fotos"</p>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
+    <a class="btn" id="btBaixar" target="_blank" rel="noopener" download>Baixar foto</a>
+    <button class="btn sec" id="btFechar" style="background:var(--papel)">Fechar</button>
+  </div></div></div>
+<div class="barraSel" id="barraSel" hidden>
+  <span id="selQtd">Toque nas fotos</span>
+  <button class="btn sec" id="btSelCancel">Cancelar</button>
+  <button class="btn claro" id="btSelBaixar" disabled>Baixar</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="js/config.js"></script>
@@ -184,9 +217,11 @@ function usadas() { return Math.max(srv.enviadas + minhas.filter(m => !m.enviada
 function restam() { return Math.max(0, srv.limite - usadas()); }
 
 function desenhar() {
-  $('secEntrar').hidden = !!nome || srv.bloqueado;
-  $('secCamera').hidden = !nome || srv.bloqueado;
-  $('secBloq').hidden = !srv.bloqueado;
+  const fim = !!srv.encerrado;
+  $('secFim').hidden = !fim;
+  $('secEntrar').hidden = fim || !!nome || srv.bloqueado;
+  $('secCamera').hidden = fim || !nome || srv.bloqueado;
+  $('secBloq').hidden = fim || !srv.bloqueado;
   $('quem').textContent = nome; $('localTxt').textContent = local();
   const r = restam();
   $('restam').innerHTML = r + '<small> ' + (r === 1 ? 'POSE' : 'POSES') + '</small>';
@@ -278,6 +313,7 @@ async function enviarFila() {
       const m = minhas.find(x => x.id === it.id);
       if (r.ok) { aplicarStatus(r); if (m) m.enviada = true; }
       else if (r.erro === 'bloqueado') { srv.bloqueado = true; }
+      else if (r.erro === 'encerrado') { srv.encerrado = true; break; }
       else if (r.erro === 'limite') { if (m) minhas.splice(minhas.indexOf(m), 1); toast('Seu filme já tinha acabado'); }
       else break;
       try { await idb.tirar(it.id); } catch (e) {} const k = filaMem.indexOf(it); if (k > -1) filaMem.splice(k, 1);
@@ -293,27 +329,99 @@ let albumIds = '', albumFotos = [], mostrar = 24;
 async function carregarAlbum() {
   try {
     const r = await API.album(); if (!r.ok) return;
+    if (!!r.encerrado !== !!srv.encerrado) { srv.encerrado = !!r.encerrado; desenhar(); }
     const fotos = r.fotos.slice().reverse(), ids = fotos.map(f => f.id).join();
     $('albumQtd').textContent = fotos.length ? fotos.length + (fotos.length > 1 ? ' fotos reveladas' : ' foto revelada') : 'nenhuma foto ainda';
     if (ids === albumIds) return; albumIds = ids; albumFotos = fotos; desenharAlbum();
   } catch (e) { $('albumQtd').textContent = 'sem conexão'; }
 }
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (IOS) { $('dicaIOS').hidden = false; $('dicaIOSFoto').hidden = false; }
+let filtro = 'todas', selecionando = false; const marcadas = new Set();
+function listaAlbum() {
+  if (filtro !== 'minhas') return albumFotos;
+  const meus = new Set(minhas.map(m => m.id));
+  return albumFotos.filter(f => meus.has(f.id));
+}
 function desenharAlbum() {
     $('grade').innerHTML = '';
-    albumFotos.slice(0, mostrar).forEach(f => {
+    const lista = listaAlbum();
+    if (!lista.length) $('grade').innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--oliva-cla);font-style:italic">' +
+      (filtro === 'minhas' ? 'Nenhuma foto sua no álbum ainda.' : 'As fotos aparecem aqui assim que forem aprovadas.') + '</p>';
+    lista.slice(0, mostrar).forEach(f => {
       const b = document.createElement('button'), im = new Image();
       im.loading = 'lazy'; im.alt = f.nome; im.src = API.urlFoto(f, 400);
       im.onerror = () => { if (!im.dataset.alt) { im.dataset.alt = 1; im.src = API.urlFotoAlt(f, 400); } };
-      b.appendChild(im); b.onclick = () => abrirFoto(f); $('grade').appendChild(b);
+      if (marcadas.has(f.id)) b.classList.add('marcada');
+      b.appendChild(im);
+      b.onclick = () => {
+        if (!selecionando) return abrirFoto(f);
+        if (marcadas.has(f.id)) marcadas.delete(f.id);
+        else if (marcadas.size >= 30) return toast('Máximo de 30 fotos por vez');
+        else marcadas.add(f.id);
+        b.classList.toggle('marcada', marcadas.has(f.id)); atualizarBarra();
+      };
+      $('grade').appendChild(b);
     });
-    $('btMais').hidden = albumFotos.length <= mostrar;
+    $('btMais').hidden = lista.length <= mostrar;
 }
 $('btMais').onclick = () => { mostrar += 24; desenharAlbum(); };
+document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => {
+  filtro = c.dataset.f; mostrar = 24;
+  document.querySelectorAll('.chip[data-f]').forEach(x => x.classList.toggle('on', x === c)); desenharAlbum();
+});
+
+// ----- seleção de várias fotos -----
+let prontas = null;
+function atualizarBarra() {
+  const n = marcadas.size; prontas = null;
+  $('selQtd').textContent = n ? n + (n > 1 ? ' selecionadas' : ' selecionada') : 'Toque nas fotos';
+  $('btSelBaixar').textContent = 'Baixar'; $('btSelBaixar').disabled = !n;
+}
+function sairSelecao() { selecionando = false; marcadas.clear(); $('btSel').classList.remove('on'); $('barraSel').hidden = true; desenharAlbum(); }
+$('btSel').onclick = () => { if (selecionando) return sairSelecao(); selecionando = true; $('btSel').classList.add('on'); $('barraSel').hidden = false; atualizarBarra(); desenharAlbum(); };
+$('btSelCancel').onclick = sairSelecao;
+$('btSelBaixar').onclick = async () => {
+  const fotos = albumFotos.filter(f => marcadas.has(f.id));
+  if (prontas) {   // 2º toque: abre o menu do celular ("Salvar imagens" vai direto para a galeria)
+    try { await navigator.share({ files: prontas }); sairSelecao(); } catch (e) { if (e.name !== 'AbortError') baixarUmaAUma(fotos); }
+    return;
+  }
+  if (navigator.canShare) {
+    $('btSelBaixar').disabled = true; $('btSelBaixar').textContent = 'Preparando…';
+    try {
+      const files = await Promise.all(fotos.map(async (f, i) => {
+        const r = await fetch(f.dataUrl || API.urlFotoAlt(f, 2000)); if (!r.ok) throw new Error('falha');
+        return new File([await r.blob()], 'casamento-vc-' + (i + 1) + '.jpg', { type: 'image/jpeg' });
+      }));
+      if (navigator.canShare({ files })) {
+        prontas = files; $('btSelBaixar').disabled = false; $('btSelBaixar').textContent = 'Salvar ' + files.length + (files.length > 1 ? ' fotos' : ' foto');
+        toast(IOS ? 'Toque em "Salvar" e escolha "Salvar imagens"' : 'Toque em "Salvar" para continuar', 4000);
+        return;
+      }
+    } catch (e) {}
+    $('btSelBaixar').disabled = false; $('btSelBaixar').textContent = 'Baixar';
+  }
+  baixarUmaAUma(fotos);
+};
+function baixarUmaAUma(fotos) {
+  if (IOS) { toast('No iPhone, abra cada foto e segure o dedo nela → Salvar na Fotos', 6000); return; }
+  toast('Baixando ' + fotos.length + ' fotos… se o navegador perguntar, permita vários downloads', 6000);
+  fotos.forEach((f, i) => setTimeout(() => {
+    if (f.dataUrl) { const a = document.createElement('a'); a.href = f.dataUrl; a.download = 'casamento-vc-' + (i + 1) + '.jpg'; a.click(); return; }
+    const fr = document.createElement('iframe'); fr.style.display = 'none'; fr.src = API.urlBaixar(f);
+    document.body.appendChild(fr); setTimeout(() => fr.remove(), 60000);
+  }, i * 900));
+  sairSelecao();
+}
+
 function abrirFoto(f) {
   const im = $('imgGrande'); im.onerror = () => { im.onerror = null; im.src = API.urlFotoAlt(f); };
-  im.src = API.urlFoto(f); $('legGrande').textContent = f.nome; $('mFoto').classList.add('on');
+  im.src = API.urlFoto(f); $('legGrande').textContent = f.nome;
+  $('btBaixar').href = API.urlBaixar(f); $('btBaixar').setAttribute('download', 'casamento-vc-' + f.id.slice(0, 6) + '.jpg');
+  $('mFoto').classList.add('on');
 }
-$('mFoto').onclick = () => $('mFoto').classList.remove('on');
+$('mFoto').onclick = e => { if (e.target.id === 'mFoto' || e.target.id === 'btFechar' || e.target.closest('.polaroid')) $('mFoto').classList.remove('on'); };
 setInterval(() => { if (!document.hidden) carregarAlbum(); }, 30000);
 
 $('btPix').onclick = async () => {

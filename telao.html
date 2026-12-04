@@ -29,7 +29,17 @@
   .card.fundo{opacity:.55;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.78);filter:saturate(.6)}
   .selo{position:absolute;top:-2.4vh;right:-2.4vh;background:var(--vermelho);color:var(--papel);font-family:var(--mono);font-size:1.9vh;letter-spacing:.15em;
     padding:0;border-radius:50%;width:12vh;height:12vh;display:flex;align-items:center;justify-content:center;transform:rotate(12deg);box-shadow:0 6px 14px rgba(0,0,0,.25)}
-  .ajuda{position:fixed;left:12px;bottom:10px;font-family:var(--mono);font-size:11px;color:var(--oliva-cla);opacity:.7}
+  .espera{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:6vw;
+    background:radial-gradient(ellipse at 30% 50%,#FBF8F0 0%,var(--creme) 60%,#E6DFCB 100%);transition:opacity .9s}
+  .espera.sai{opacity:0;pointer-events:none}
+  .espera .polaroid{transform:rotate(-2.5deg);padding:1.6vh 1.6vh 8vh}
+  .espera .polaroid img{height:74vh;width:auto}
+  .espera .polaroid .leg{font-size:4.6vh;bottom:1.6vh}
+  .espera .txt{text-align:center;max-width:36vw}
+  .espera .nm{font-size:6.5vw;font-weight:500;line-height:.95}
+  .espera .nm .amp{display:block;font-size:4.6vw;line-height:1.15}
+  .espera .dt{font-family:var(--mono);letter-spacing:.3em;font-size:1.5vw;color:var(--oliva-cla);margin-top:3vh}
+  .espera .dica{font-family:var(--mono);font-size:.8vw;color:var(--oliva-cla);margin-top:2vh}
 </style>
 </head>
 <body class="grao">
@@ -38,7 +48,14 @@
   <img src="img/monograma.png" alt="">
   <div><div class="n">Vanessa <span class="amp">&amp;</span> Cleverson</div><div class="mono">19 . 12 . 2026 · <span id="contador">0</span> fotos</div></div>
 </div>
-<div class="ajuda" id="ajuda">Clique para tela cheia</div>
+<div class="espera" id="espera">
+  <div class="polaroid"><img src="img/casal.jpg" alt="Vanessa e Cleverson"><div class="leg">nosso dia ♥</div></div>
+  <div class="txt">
+    <div class="nm">Vanessa <span class="amp">&amp;</span> Cleverson</div>
+    <div class="dt">19 . 12 . 2026</div>
+    <div class="dica" style="font-size:1.3vw;margin-top:6vh">As fotos de vocês vão aparecer aqui ♥</div>
+  </div>
+</div>
 
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
@@ -81,7 +98,11 @@ async function proxima() {
   const { f, nova } = escolher();
   let im, leg, hr = '';
   if (f) { im = await carregar(API.urlFoto(f, 1600), f.fileId ? API.urlFotoAlt(f, 1600) : null); leg = f.nome; hr = hora(f.criadoEm); }
-  if (!im) { im = await carregar('img/casal.jpg'); leg = 'Vanessa & Cleverson'; }
+  if (!f || !im) {                       // sem fotos aprovadas: mostra a tela com a foto do casal
+    $('espera').classList.remove('sai'); atual = {}; trocando = false;
+    timer = setTimeout(proxima, 3000); return;
+  }
+  $('espera').classList.add('sai');
   if (f) { recentes.push(f.id); if (recentes.length > Math.min(10, Math.floor(todas.length / 2))) recentes.shift(); }
   mostrar(im, leg, hr, nova);
   atual = f || {}; trocando = false;
@@ -109,11 +130,8 @@ function mostrar(im, leg, hr, nova) {
   requestAnimationFrame(() => requestAnimationFrame(() => card.classList.replace('entra', 'atual')));
 }
 
-// tela cheia + manter a tela ligada
-document.body.addEventListener('click', async () => {
-  try { await document.documentElement.requestFullscreen(); } catch (e) {}
-  $('ajuda').hidden = true;
-});
+// tela cheia: F11 no notebook (ou duplo clique na tela)
+document.body.addEventListener('dblclick', async () => { try { await document.documentElement.requestFullscreen(); } catch (e) {} });
 async function acordado() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) acordado(); });
 acordado();
