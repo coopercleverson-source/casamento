@@ -13,6 +13,15 @@
   .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
   .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(245,241,230,0) 45%,rgba(245,241,230,.75) 80%,var(--creme) 100%)}
     .hero .topo{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:2;color:var(--papel)}
+  /* computador: foto inteira no centro (igual ao celular), laterais com a própria foto bem suave */
+  .hero .fundo{display:none}
+  @media (min-width:700px){
+    .hero{height:88vh;max-height:none;background:var(--creme)}
+    .hero .fundo{display:block;position:absolute;inset:-60px;background:url(img/casal.jpg) center/cover;filter:blur(34px) saturate(.6);opacity:.38}
+    .hero img{position:relative;width:auto;height:100%;margin:0 auto;object-fit:cover;
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+    .hero::before{background:linear-gradient(180deg,rgba(245,241,230,0) 62%,rgba(245,241,230,.8) 86%,var(--creme) 100%)}
+  }
   .titulo{position:relative;z-index:3;text-align:center;margin-top:-150px;padding:0 20px}
   .titulo h1{font-weight:500;font-size:3.1rem;line-height:.95;margin:0;letter-spacing:.01em}
   .titulo h1 .amp{display:block;font-size:2.6rem;line-height:1;margin:.05em 0}
@@ -79,6 +88,7 @@
 <div class="demo" id="faixaDemo" hidden>MODO DEMONSTRAÇÃO · AS FOTOS FICAM SÓ NESTE APARELHO</div>
 
 <header class="hero grao">
+  <div class="fundo"></div>
   <img src="img/casal.jpg" alt="Vanessa e Cleverson">
   <div class="topo mono" style="opacity:.9">Bem-vindos ao nosso casamento</div>
 </header>
