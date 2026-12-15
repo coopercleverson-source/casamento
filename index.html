@@ -65,7 +65,6 @@
   .filtros{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
   .chip{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:.55em 1em;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--oliva-esc)}
   .chip.on{background:var(--oliva);color:var(--papel);border-color:var(--oliva)}
-  .dicaIOS{background:#EEF0E2;border:1px solid #CFD3B4;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:1rem;line-height:1.35;text-align:center;color:var(--oliva-esc)}
   .grade button{position:relative}
   .grade button.marcada::after{content:"✓";position:absolute;inset:0;background:rgba(51,54,31,.55);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px var(--oliva)}
   .barraSel{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--oliva-esc);color:var(--papel);display:flex;align-items:center;gap:8px;padding:12px max(14px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
@@ -143,7 +142,6 @@
   <section class="cartao" id="secAlbum">
     <h2>Álbum da festa</h2>
     <p class="mono" style="color:var(--oliva-cla)" id="albumQtd">carregando</p>
-    <div class="dicaIOS" id="dicaIOS" hidden>📲 <b>No iPhone:</b> para salvar na sua galeria, toque na foto e depois <b>segure o dedo sobre ela → Salvar na Fotos</b>.</div>
     <div class="filtros">
       <button class="chip on" data-f="todas">Todas</button>
       <button class="chip" data-f="minhas">Minhas fotos</button>
@@ -167,7 +165,6 @@
   </div>
 </div>
 <div class="modal lightbox" id="mFoto"><div style="text-align:center"><div class="polaroid"><img id="imgGrande" alt=""><div class="leg" id="legGrande"></div></div>
-  <p class="mono" id="dicaIOSFoto" hidden style="color:#efe9d8;margin:16px 0 0;line-height:1.6">iPhone: segure o dedo sobre a foto<br>e toque em "Salvar na Fotos"</p>
   <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
     <a class="btn" id="btBaixar" target="_blank" rel="noopener" download>Baixar foto</a>
     <button class="btn sec" id="btFechar" style="background:var(--papel)">Fechar</button>
@@ -335,7 +332,6 @@ async function carregarAlbum() {
   } catch (e) { $('albumQtd').textContent = 'sem conexão'; }
 }
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (IOS) { $('dicaIOS').hidden = false; $('dicaIOSFoto').hidden = false; }
 let filtro = 'todas', selecionando = false; const marcadas = new Set();
 function listaAlbum() {
   if (filtro !== 'minhas') return albumFotos;
@@ -395,7 +391,7 @@ $('btSelBaixar').onclick = async () => {
       }));
       if (navigator.canShare({ files })) {
         prontas = files; $('btSelBaixar').disabled = false; $('btSelBaixar').textContent = 'Salvar ' + files.length + (files.length > 1 ? ' fotos' : ' foto');
-        toast(IOS ? 'Toque em "Salvar" e escolha "Salvar imagens"' : 'Toque em "Salvar" para continuar', 4000);
+        toast('Toque em "Salvar" para continuar', 4000);
         return;
       }
     } catch (e) {}
@@ -404,7 +400,7 @@ $('btSelBaixar').onclick = async () => {
   baixarUmaAUma(fotos);
 };
 function baixarUmaAUma(fotos) {
-  if (IOS) { toast('No iPhone, abra cada foto e segure o dedo nela → Salvar na Fotos', 6000); return; }
+  if (IOS) { toast('Não deu para baixar várias de uma vez neste celular. Abra cada foto para baixar.', 6000); return; }
   toast('Baixando ' + fotos.length + ' fotos… se o navegador perguntar, permita vários downloads', 6000);
   fotos.forEach((f, i) => setTimeout(() => {
     if (f.dataUrl) { const a = document.createElement('a'); a.href = f.dataUrl; a.download = 'casamento-vc-' + (i + 1) + '.jpg'; a.click(); return; }
