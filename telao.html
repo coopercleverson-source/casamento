@@ -40,6 +40,23 @@
   .espera .nm .amp{display:block;font-size:4.6vw;line-height:1.15}
   .espera .dt{font-family:var(--mono);letter-spacing:.3em;font-size:1.5vw;color:var(--oliva-cla);margin-top:3vh}
   .espera .dica{font-family:var(--mono);font-size:.8vw;color:var(--oliva-cla);margin-top:2vh}
+  /* sorteio */
+  .sorteio{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:5vw;
+    background:radial-gradient(ellipse at 30% 50%,#FBF8F0 0%,var(--creme) 60%,#E6DFCB 100%);opacity:0;pointer-events:none;transition:opacity .8s}
+  .sorteio.on{opacity:1}
+  .sorteio .icone{background:var(--papel);padding:4vh 4vh 9vh;box-shadow:0 1.2vh 3vh rgba(51,54,31,.18);transform:rotate(-3deg);position:relative}
+  .sorteio .icone svg{width:30vh;height:30vh;display:block}
+  .sorteio .icone .leg{position:absolute;left:0;right:0;bottom:2.4vh;text-align:center;font-family:var(--mao);font-size:4.6vh;color:var(--oliva-esc)}
+  .sorteio .txt{text-align:center;min-width:44vw}
+  .sorteio .rot{font-family:var(--mono);letter-spacing:.4em;font-size:2vh;color:var(--oliva-cla)}
+  .sorteio .tema{font-size:9vh;font-weight:500;line-height:1;margin:1.5vh 0 4vh;color:var(--oliva-esc)}
+  .sorteio .visor{display:inline-block;text-align:center;padding:2vh 5vh;background:var(--oliva-esc);color:var(--papel);border-radius:1.2vh;
+    font-family:var(--serif);font-weight:600;font-size:26vh;line-height:.95;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum";box-shadow:inset 0 0 0 .6vh #4a4d2e,0 1.4vh 3vh rgba(51,54,31,.25);transition:transform .5s cubic-bezier(.2,1.6,.4,1),background .5s}
+  .sorteio .visor.saiu{transform:scale(1.12);background:var(--vermelho);box-shadow:inset 0 0 0 .6vh #b65445,0 1.6vh 4vh rgba(156,61,46,.4)}
+  .sorteio .faixa{font-family:var(--mono);letter-spacing:.2em;font-size:2vh;color:var(--oliva-cla);margin-top:3.5vh;min-height:3vh}
+  .sorteio .parabens{font-family:var(--mao);font-size:7vh;color:var(--vermelho);min-height:8vh;margin-top:1vh;opacity:0;transform:translateY(2vh);transition:.7s .3s}
+  .sorteio.fim .parabens{opacity:1;transform:none}
+  #confete{position:fixed;inset:0;z-index:101;pointer-events:none}
 </style>
 </head>
 <body class="grao">
@@ -56,6 +73,18 @@
     <div class="dica" style="font-size:1.3vw;margin-top:6vh">As fotos de vocês vão aparecer aqui ♥</div>
   </div>
 </div>
+
+<div class="sorteio" id="sorteio">
+  <div class="icone"><div id="sIcone"></div><div class="leg" id="sLeg"></div></div>
+  <div class="txt">
+    <div class="rot">SORTEIO</div>
+    <div class="tema" id="sTema"></div>
+    <div class="visor" id="sNum">00</div>
+    <div class="faixa" id="sFaixa"></div>
+    <div class="parabens" id="sParabens"></div>
+  </div>
+</div>
+<canvas id="confete"></canvas>
 
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
@@ -94,6 +123,7 @@ function carregar(src, alt) {
 
 let timer, trocando = false;
 async function proxima() {
+  if (emSorteio) { clearTimeout(timer); timer = setTimeout(proxima, 1000); return; }   // fotos pausadas durante o sorteio
   if (trocando) return; trocando = true; clearTimeout(timer);
   const { f, nova } = escolher();
   let im, leg, hr = '';
@@ -137,7 +167,126 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) acor
 acordado();
 document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') proxima(); });
 
-(async () => { await atualizar(); proxima(); setInterval(atualizar, 10000); })();
+// ===================== SORTEIO (comandado pelo painel) =====================
+const ICONES = {
+  sapato: `<svg viewBox="14 14 128 86" fill="none" stroke="#5C5F38" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 24 C34 36 52 50 76 54 C98 57 118 63 131 71 C138 75 137 84 127 84 L76 84 C60 84 47 74 39 63 L34 94 L28.5 94 L25 57 C22 46 20 35 22 24 Z" fill="#E8C9C4"/>
+    <path d="M39 63 C47 70 58 76 76 77 L131 77" stroke-width="1.6" opacity=".55"/>
+    <path d="M24 30 C34 40 50 50 70 55" stroke-width="1.4" opacity=".45"/>
+  </svg>`,
+  gravata: `<svg viewBox="0 0 100 130" fill="none" stroke="#5C5F38" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 6 L50 20 L82 6 L78 26 L50 20 L22 26 Z" fill="#FBF9F3" stroke-width="1.8"/>
+    <path d="M42 18 L58 18 L56 31 L44 31 Z" fill="#8D8F68"/>
+    <clipPath id="cg"><path d="M44 31 L56 31 L67 100 L50 124 L33 100 Z"/></clipPath>
+    <path d="M44 31 L56 31 L67 100 L50 124 L33 100 Z" fill="#5C5F38"/>
+    <g clip-path="url(#cg)" stroke="#C9A54A" stroke-width="3" opacity=".8"><path d="M20 50 L80 20 M20 66 L80 36 M20 82 L80 52 M20 98 L80 68 M20 114 L80 84 M20 130 L80 100"/></g></svg>`,
+};
+const TEMAS = { sapato: { tit: 'Sapato da noiva', leg: 'da noiva ♥' }, gravata: { tit: 'Gravata do noivo', leg: 'do noivo ♥' } };
+let emSorteio = false, sorteioSeq = 0, girando = false;
+
+async function checarSorteio() {
+  let r; try { r = await API.sorteio(); } catch (e) { return; }
+  const s = r && r.ok && r.sorteio || {};
+  if (s.ativo && s.seq !== sorteioSeq) { sorteioSeq = s.seq; iniciarSorteio(s); }
+  else if (!s.ativo && emSorteio && !girando) encerrarSorteio();
+  else if (!s.ativo && emSorteio && girando) pendenteFim = true;
+}
+let pendenteFim = false;
+
+function iniciarSorteio(s) {
+  emSorteio = true; pendenteFim = false; clearTimeout(timer);
+  const el = $('sorteio'), num = $('sNum'), t = TEMAS[s.tema] || TEMAS.sapato;
+  $('sIcone').innerHTML = ICONES[s.tema] || ICONES.sapato; $('sLeg').textContent = t.leg;
+  $('sTema').textContent = t.tit; $('sFaixa').textContent = 'NÚMEROS DE 1 A ' + s.max;
+  $('sParabens').textContent = ''; el.classList.remove('fim'); num.classList.remove('saiu');
+  const fmt = n => String(n);
+  num.style.width = Math.max(2, String(s.max).length) + 'ch'; num.style.boxSizing = 'content-box';   // largura fixa: o visor não pula enquanto gira
+  num.textContent = '–'; el.classList.add('on');
+  const atrasado = Date.now() - s.seq > 30000;               // telão recarregado no meio: mostra direto o resultado
+  if (atrasado) { revelar(s, fmt, false); return; }
+  girando = true;
+  // números girando: rápido no começo e desacelerando até parar no sorteado (uns 8 segundos)
+  const passos = []; let tot = 0;
+  for (let i = 0; tot < 7600; i++) { const f = Math.min(1, tot / 7600), d = 45 + 520 * f * f * f; passos.push(d); tot += d; }
+  const ctx = som(); if (ctx) rufar(ctx, 1.0, tot / 1000);
+  let ant = 0, i = 0;
+  const passo = () => {
+    if (i >= passos.length) { revelar(s, fmt, true); return; }
+    let n; do { n = 1 + Math.floor(Math.random() * s.max); } while (n === ant && s.max > 1); ant = n;
+    num.textContent = fmt(n); if (ctx) tique(ctx);
+    setTimeout(passo, passos[i++]);
+  };
+  setTimeout(passo, 1000);
+}
+function revelar(s, fmt, festa) {
+  girando = false;
+  $('sNum').textContent = fmt(s.numero); $('sNum').classList.add('saiu');
+  $('sParabens').textContent = 'Parabéns ao número ' + s.numero + '!';
+  $('sorteio').classList.add('fim');
+  if (festa) { const ctx = som(); if (ctx) taDa(ctx); confete(); }
+  if (pendenteFim) setTimeout(encerrarSorteio, 4000);
+}
+function encerrarSorteio() {
+  $('sorteio').classList.remove('on', 'fim'); emSorteio = false; pendenteFim = false;
+  setTimeout(proxima, 900);
+}
+
+// ---- som (gerado pelo navegador; sai pelo som da TV no HDMI) ----
+let actx = null, ruido = null;
+function som() {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return null; }
+  if (!ruido) { ruido = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return actx;
+}
+['click', 'dblclick', 'keydown'].forEach(ev => document.addEventListener(ev, som));   // o navegador só libera o som depois de um clique
+function batida(ctx, t, g, freq) {
+  const n = ctx.createBufferSource(); n.buffer = ruido; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 1900; bp.Q.value = .8;
+  const v = ctx.createGain(); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .003); v.gain.exponentialRampToValueAtTime(.001, t + .11);
+  n.connect(bp).connect(v).connect(ctx.destination); n.start(t, Math.random() * 1.5); n.stop(t + .13);
+  const o = ctx.createOscillator(), vo = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(120, t + .08);
+  vo.gain.setValueAtTime(g * .5, t); vo.gain.exponentialRampToValueAtTime(.001, t + .1); o.connect(vo).connect(ctx.destination); o.start(t); o.stop(t + .12);
+}
+function rufar(ctx, ini, dur) {          // rufar de tambor que vai crescendo
+  const t0 = ctx.currentTime + ini;
+  for (let t = 0; t < dur; t += .048) batida(ctx, t0 + t + Math.random() * .006, .12 + .38 * (t / dur) ** 1.5);
+}
+function tique(ctx) {
+  const t = ctx.currentTime, o = ctx.createOscillator(), v = ctx.createGain(); o.type = 'sine'; o.frequency.value = 1500;
+  v.gain.setValueAtTime(.08, t); v.gain.exponentialRampToValueAtTime(.001, t + .04); o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + .05);
+}
+function taDa(ctx) {
+  const t0 = ctx.currentTime + .02;
+  batida(ctx, t0, .9, 900);
+  const prato = ctx.createBufferSource(); prato.buffer = ruido; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5500;
+  const vp = ctx.createGain(); vp.gain.setValueAtTime(.35, t0); vp.gain.exponentialRampToValueAtTime(.001, t0 + 2.6);
+  prato.connect(hp).connect(vp).connect(ctx.destination); prato.start(t0); prato.stop(t0 + 2.7);
+  const acorde = (t, notas, dur, g) => notas.forEach(f => [-4, 4].forEach(dt => {
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), v = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.linearRampToValueAtTime(3200, t + .06);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .03); v.gain.setValueAtTime(g, t + dur * .6); v.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(lp).connect(v).connect(ctx.destination); o.start(t); o.stop(t + dur + .05);
+  }));
+  acorde(t0, [523.25, 659.25, 783.99], .16, .045);                 // "ta"
+  acorde(t0 + .2, [523.25, 659.25, 783.99, 1046.5], 1.9, .05);     // "daaa"
+}
+
+// ---- confete ----
+function confete() {
+  const cv = $('confete'), c = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cores = ['#5C5F38', '#8D8F68', '#C9A54A', '#9C3D2E', '#E8B4B8', '#F3E3C3'];
+  const ps = Array.from({ length: 260 }, () => ({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .6 - 20, w: 6 + Math.random() * 9, h: 4 + Math.random() * 6,
+    vx: (Math.random() - .5) * 2.5, vy: 2 + Math.random() * 3.5, r: Math.random() * 6, vr: (Math.random() - .5) * .25, c: cores[Math.random() * cores.length | 0] }));
+  const ini = performance.now();
+  (function quadro(agora) {
+    const t = agora - ini; c.clearRect(0, 0, cv.width, cv.height); c.globalAlpha = t > 6000 ? Math.max(0, 1 - (t - 6000) / 1500) : 1;
+    ps.forEach(p => { p.x += p.vx + Math.sin((t / 400) + p.r) * .6; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, Math.cos(t / 180 + p.r)); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore(); });
+    if (t < 7500) requestAnimationFrame(quadro); else c.clearRect(0, 0, cv.width, cv.height);
+  })(ini);
+}
+
+try { document.fonts.load('600 40px "Cormorant Garamond"'); document.fonts.load('500 40px Caveat'); } catch (e) {}
+(async () => { await atualizar(); await checarSorteio(); proxima(); setInterval(atualizar, 10000); setInterval(checarSorteio, 3000); })();
 </script>
 </body>
 </html>

@@ -23,7 +23,8 @@
   .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
   .item{background:var(--papel);border:1px solid var(--linha);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
   .item .img{aspect-ratio:1;background:var(--creme2);position:relative;cursor:zoom-in}
-  .item .img img{width:100%;height:100%;object-fit:cover}
+  .item .img{overflow:hidden}
+  .item .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .item .img.borrar img{filter:blur(18px)}
   .item .img.borrar::after{content:"toque para ver";position:absolute;inset:auto 0 45% 0;text-align:center;font-family:var(--mono);font-size:.7rem;color:#fff;text-shadow:0 1px 3px #000}
   .info{padding:10px 12px 4px;font-size:.95rem;line-height:1.3}
@@ -42,6 +43,45 @@
   .vazio{text-align:center;color:var(--oliva-cla);padding:40px;font-style:italic}
   .modal img{max-width:94vw;max-height:88vh}
   .mini{font-family:var(--mono);font-size:.7rem;color:var(--oliva-cla)}
+  /* sorteio */
+  .sorteio{background:var(--papel);border:1px solid var(--linha);border-radius:8px;margin:0 0 14px}
+  .sorteio summary{cursor:pointer;padding:12px 16px;font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--oliva-esc);list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .sorteio summary::-webkit-details-marker{display:none}
+  .sorteio summary::after{content:"▾";color:var(--oliva-cla)} .sorteio[open] summary::after{content:"▴"}
+  .sorteio .corpo{padding:0 16px 16px}
+  .rifa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--creme2)}
+  .rifa .tit{flex:1 1 180px;font-size:1.15rem;font-weight:600}
+  .rifa .tit small{display:block;font-family:var(--mono);font-size:.62rem;font-weight:400;color:var(--oliva-cla);letter-spacing:.06em}
+  .rifa label{font-family:var(--mono);font-size:.66rem;color:var(--oliva-cla);display:flex;align-items:center;gap:6px}
+  .rifa input{width:84px;font-size:1.1rem;padding:.45em;border:1.5px solid var(--linha);border-radius:8px;text-align:center;font-family:var(--mono)}
+  .rifa .btn{padding:.75em 1em;font-size:.68rem}
+  .notelao{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--creme2);border-radius:8px;padding:12px 14px;margin-top:6px}
+  .notelao b{font-size:1.6rem;font-family:var(--mono);color:var(--oliva-esc)}
+  /* celular */
+  @media (max-width:600px){
+    .wrap{padding:12px}
+    .topo h1{font-size:1.45rem}
+    .topo > div{width:100%}
+    .chave{padding:5px 12px 5px 6px} .chave .mono{font-size:.62rem}
+    #btZerar{padding:.7em 1.1em;font-size:.66rem}
+    .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .info{padding:8px 9px 2px;font-size:.85rem} .info .n{font-size:1rem;overflow-wrap:anywhere}
+    .info .m{font-size:.6rem} .ia{font-size:.58rem}
+    .acoes{padding:8px 9px 10px;gap:5px}
+    .acoes .btn{padding:.8em .3em;font-size:.58rem;letter-spacing:.03em;min-width:0}
+    .acoes .btn:last-child{flex-basis:100%}
+    .tab,.tab tbody,.tab tr,.tab td{display:block;width:100%}
+    .tab tr:first-child{display:none}
+    .tab tr{padding:12px;border-bottom:1px solid var(--creme2)}
+    .tab td{border:0;padding:0}
+    .tab td:first-child{font-size:1.05rem;font-weight:600;margin-bottom:3px}
+    .tab td:nth-child(2),.tab td:nth-child(3),.tab td:nth-child(4){display:inline;font-family:var(--mono);font-size:.68rem;color:var(--oliva-cla)}
+    .tab td:nth-child(2)::after,.tab td:nth-child(3)::after{content:" · "}
+    .tab td:nth-child(3)::before{content:"poses "}
+    .tab td:last-child{display:flex;gap:6px;margin-top:10px}
+    .tab td:last-child .btn{flex:1;padding:.8em .5em;font-size:.62rem}
+    .rifa .tit{flex-basis:100%}
+  }
 </style>
 </head>
 <body>
@@ -64,6 +104,27 @@
     </div>
   </div>
   <div class="mini" id="gasto" style="margin:-4px 0 8px"></div>
+  <details class="sorteio" id="boxSorteio" ontoggle="guardar('vc_sorteioAberto', this.open ? '1' : '')">
+    <summary>SORTEIO NO TELÃO</summary>
+    <div class="corpo">
+      <div class="rifa">
+        <div class="tit">Sapato da noiva<small>RIFA DAS MULHERES</small></div>
+        <label>ÚLTIMO Nº <input id="maxSapato" type="number" inputmode="numeric" min="2" placeholder="125"></label>
+        <button class="btn" data-sortear="sapato">Sortear</button>
+        <button class="btn sec" data-sortear="sapato" data-denovo="1" hidden>Sortear de novo</button>
+      </div>
+      <div class="rifa">
+        <div class="tit">Gravata do noivo<small>RIFA DOS HOMENS</small></div>
+        <label>ÚLTIMO Nº <input id="maxGravata" type="number" inputmode="numeric" min="2" placeholder="120"></label>
+        <button class="btn" data-sortear="gravata">Sortear</button>
+        <button class="btn sec" data-sortear="gravata" data-denovo="1" hidden>Sortear de novo</button>
+      </div>
+      <div class="notelao" id="noTelao" hidden>
+        <div><div class="mini" id="ntTema"></div><b id="ntNum"></b> <span class="mini" id="ntJa"></span></div>
+        <button class="btn" id="btVoltarFotos">Voltar às fotos</button>
+      </div>
+    </div>
+  </details>
   <div class="abas" id="abas"></div>
   <div id="conteudo"></div>
   <p class="mini" style="text-align:center;margin-top:20px">Atualiza sozinho a cada 10 segundos · <span id="hora"></span></p>
@@ -120,6 +181,7 @@ function render() {
       : '<b style="color:var(--vermelho)">Limite de US$ ' + L.toFixed(2) + ' atingido: IA desligada, aprove as fotos manualmente</b>';
   } else $('gasto').textContent = '';
   $('swFim').classList.toggle('on', !!dados.encerrado);
+  renderSorteio();
   if (dados.pastaUrl) { $('lnkPasta').href = dados.pastaUrl; $('lnkPasta').hidden = false; }
   const cont = s => dados.fotos.filter(f => f.status === s).length;
   $('abas').innerHTML = ABAS.map(([k, t]) => `<button class="aba ${k === aba ? 'on' : ''}" data-k="${k}">${t}<b>${k === 'aparelhos' ? dados.aparelhos.length : cont(k)}</b></button>`).join('');
@@ -215,6 +277,41 @@ $('btZerarSim').onclick = async () => {
   $('btZerarSim').textContent = 'Apagar tudo'; $('mZerar').classList.remove('on');
   toast(r.ok ? 'Tudo zerado ✓ ' + (r.apagadas != null ? r.apagadas + ' fotos na lixeira' : '') : 'Erro: ' + r.erro);
   Object.keys(thumbs).forEach(k => delete thumbs[k]); atualizar();
+};
+// ----- sorteio no telão -----
+const TEMAS = { sapato: 'Sapato da noiva', gravata: 'Gravata do noivo' }, GIRO = 11000;   // o telão gira os números por uns 11 s
+if (pegar('vc_sorteioAberto')) $('boxSorteio').open = true;
+['maxSapato', 'maxGravata'].forEach(k => { $(k).value = pegar('vc_' + k) || ''; $(k).oninput = () => guardar('vc_' + k, $(k).value); });
+let sorteioVisto = 0, revelaEm = 0;
+function renderSorteio() {
+  const s = (dados && dados.sorteio) || {};
+  document.querySelectorAll('[data-denovo]').forEach(b => b.hidden = !(s.ativo && s.tema === b.dataset.sortear));
+  $('noTelao').hidden = !s.ativo;
+  if (!s.ativo) return;
+  if (s.seq !== sorteioVisto) { sorteioVisto = s.seq; revelaEm = s.seq + GIRO; }
+  $('ntTema').textContent = 'NO TELÃO AGORA · ' + TEMAS[s.tema].toUpperCase() + ' (1 a ' + s.max + ')';
+  const falta = revelaEm - Date.now();
+  if (falta > 0) { $('ntNum').textContent = 'sorteando…'; setTimeout(renderSorteio, falta + 50); }
+  else { $('ntNum').textContent = 'nº ' + s.numero; revelaEm = 0; }
+  $('ntJa').textContent = s.saiu && s.saiu.length > 1 ? 'já saíram: ' + s.saiu.slice(0, -1).join(', ') : '';
+}
+document.querySelectorAll('[data-sortear]').forEach(b => b.onclick = async () => {
+  const tema = b.dataset.sortear, denovo = !!b.dataset.denovo, max = Number($(tema === 'sapato' ? 'maxSapato' : 'maxGravata').value);
+  if (!(max >= 2)) { toast('Digite o último número da rifa'); return; }
+  if (!confirm((denovo ? 'Sortear DE NOVO ' : 'Começar o sorteio ') + 'do ' + TEMAS[tema].toLowerCase() + ' no telão (números de 1 a ' + max + ')?')) return;
+  document.querySelectorAll('[data-sortear]').forEach(x => x.disabled = true);
+  const r = await API.adminAcao(senha, { acao: 'sortear', tema, max, denovo }).catch(() => ({ ok: false, erro: 'conexão' }));
+  document.querySelectorAll('[data-sortear]').forEach(x => x.disabled = false);
+  if (!r.ok) { toast('Erro: ' + r.erro); return; }
+  revelaEm = Date.now() + GIRO; sorteioVisto = r.sorteio.seq;
+  dados.sorteio = r.sorteio; renderSorteio(); toast('Sorteio começando no telão…');
+});
+$('btVoltarFotos').onclick = async () => {
+  $('btVoltarFotos').disabled = true;
+  const r = await API.adminAcao(senha, { acao: 'sorteio_voltar' }).catch(() => ({ ok: false, erro: 'conexão' }));
+  $('btVoltarFotos').disabled = false;
+  if (!r.ok) { toast('Erro: ' + r.erro); return; }
+  dados.sorteio = r.sorteio; renderSorteio(); toast('Fotos de volta no telão ♥');
 };
 if (senha) { $('senha').value = senha; entrar(); }
 </script>

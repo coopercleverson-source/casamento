@@ -60,15 +60,26 @@ const API = (() => {
     },
     adminListar() {
       const ap = db.ler('aparelhos', {});
-      return { ok: true, fotos: db.ler('fotos', []), iaAtiva: true, iaAprova: db.ler('iaAprova', true), encerrado: db.ler('encerrado', false), pastaUrl: '',
+      return { ok: true, fotos: db.ler('fotos', []), iaAtiva: true, iaAprova: db.ler('iaAprova', true), encerrado: db.ler('encerrado', false), pastaUrl: '', sorteio: db.ler('sorteio', {}),
                aparelhos: Object.keys(ap).map(k => ({ deviceId: k, nome: ap[k].nome, local: ap[k].local, enviadas: ap[k].enviadas,
                                                     limite: LIMITE + (ap[k].extra || 0), bloqueado: ap[k].bloqueado })) };
     },
     adminAcao(q) {
       const fotos = db.ler('fotos', []), ap = db.ler('aparelhos', {});
       if (q.acao === 'modo') { db.gravar('iaAprova', !!q.valor); return { ok: true }; }
+      if (q.acao === 'sortear') {
+        const tema = q.tema === 'gravata' ? 'gravata' : 'sapato', max = Math.floor(Number(q.max)), ant = db.ler('sorteio', {});
+        if (!(max >= 2 && max <= 9999)) return { ok: false, erro: 'último número inválido' };
+        const saiu = (q.denovo && ant.tema === tema && ant.max === max && ant.saiu) ? ant.saiu : [];
+        const livres = []; for (let n = 1; n <= max; n++) if (saiu.indexOf(n) < 0) livres.push(n);
+        if (!livres.length) return { ok: false, erro: 'todos os números já saíram' };
+        const numero = livres[Math.floor(Math.random() * livres.length)];
+        const est = { ativo: true, tema, max, numero, saiu: saiu.concat([numero]), seq: Date.now() };
+        db.gravar('sorteio', est); return { ok: true, sorteio: est };
+      }
+      if (q.acao === 'sorteio_voltar') { const est = db.ler('sorteio', {}); est.ativo = false; db.gravar('sorteio', est); return { ok: true, sorteio: est }; }
       if (q.acao === 'encerrar') { db.gravar('encerrado', !!q.valor); return { ok: true }; }
-      if (q.acao === 'limpar_tudo') { db.gravar('encerrado', false); const n = fotos.length; db.gravar('fotos', []); db.gravar('aparelhos', {}); db.gravar('rodada', String(Date.now())); return { ok: true, apagadas: n }; }
+      if (q.acao === 'limpar_tudo') { db.gravar('encerrado', false); db.gravar('sorteio', {}); const n = fotos.length; db.gravar('fotos', []); db.gravar('aparelhos', {}); db.gravar('rodada', String(Date.now())); return { ok: true, apagadas: n }; }
       const mapa = { aprovar: 'aprovada', reprovar: 'quarentena', ocultar: 'oculta' };
       if (mapa[q.acao]) { const f = fotos.find(x => x.id === q.id); f.status = mapa[q.acao]; if (q.acao === 'aprovar') f.aprovadoEm = Date.now(); }
       const a = ap[q.deviceId];
@@ -85,6 +96,7 @@ const API = (() => {
     status: id => DEMO ? atraso(demo.status(id)) : get({ action: 'status', deviceId: id }),
     registrar: q => DEMO ? atraso(demo.registrar(q)) : post(Object.assign({ action: 'registrar' }, q)),
     enviar: q => DEMO ? atraso(demo.enviar(q)) : post(Object.assign({ action: 'enviar' }, q)),
+    sorteio: () => DEMO ? atraso({ ok: true, sorteio: db.ler('sorteio', {}) }) : get({ action: 'sorteio', t: Date.now() }),
     album: () => DEMO ? atraso(demo.album()) : get({ action: 'album', t: Date.now() }),
     adminListar: senha => DEMO ? atraso(demo.adminListar()) : post({ action: 'admin_listar', senha }),
     adminImagem: (senha, id, grande) => DEMO ? atraso({ ok: true, dataUrl: (db.ler('fotos', []).find(f => f.id === id) || {}).dataUrl })
