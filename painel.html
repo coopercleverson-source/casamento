@@ -108,13 +108,13 @@
     <summary>SORTEIO NO TELÃO</summary>
     <div class="corpo">
       <div class="rifa">
-        <div class="tit">Sapato da noiva<small>RIFA DAS MULHERES</small></div>
+        <div class="tit">Rifa da Noiva<small>MULHERES</small></div>
         <label>ÚLTIMO Nº <input id="maxSapato" type="number" inputmode="numeric" min="2" placeholder="125"></label>
         <button class="btn" data-sortear="sapato">Sortear</button>
         <button class="btn sec" data-sortear="sapato" data-denovo="1" hidden>Sortear de novo</button>
       </div>
       <div class="rifa">
-        <div class="tit">Gravata do noivo<small>RIFA DOS HOMENS</small></div>
+        <div class="tit">Rifa do Noivo<small>HOMENS</small></div>
         <label>ÚLTIMO Nº <input id="maxGravata" type="number" inputmode="numeric" min="2" placeholder="120"></label>
         <button class="btn" data-sortear="gravata">Sortear</button>
         <button class="btn sec" data-sortear="gravata" data-denovo="1" hidden>Sortear de novo</button>
@@ -279,7 +279,7 @@ $('btZerarSim').onclick = async () => {
   Object.keys(thumbs).forEach(k => delete thumbs[k]); atualizar();
 };
 // ----- sorteio no telão -----
-const TEMAS = { sapato: 'Sapato da noiva', gravata: 'Gravata do noivo' }, GIRO = 11000;   // o telão gira os números por uns 11 s
+const TEMAS = { sapato: 'Rifa da Noiva', gravata: 'Rifa do Noivo' }, GIRO = 11000;   // o telão gira os números por uns 11 s
 if (pegar('vc_sorteioAberto')) $('boxSorteio').open = true;
 ['maxSapato', 'maxGravata'].forEach(k => { $(k).value = pegar('vc_' + k) || ''; $(k).oninput = () => guardar('vc_' + k, $(k).value); });
 let sorteioVisto = 0, revelaEm = 0;
@@ -298,7 +298,7 @@ function renderSorteio() {
 document.querySelectorAll('[data-sortear]').forEach(b => b.onclick = async () => {
   const tema = b.dataset.sortear, denovo = !!b.dataset.denovo, max = Number($(tema === 'sapato' ? 'maxSapato' : 'maxGravata').value);
   if (!(max >= 2)) { toast('Digite o último número da rifa'); return; }
-  if (!confirm((denovo ? 'Sortear DE NOVO ' : 'Começar o sorteio ') + 'do ' + TEMAS[tema].toLowerCase() + ' no telão (números de 1 a ' + max + ')?')) return;
+  if (!confirm((denovo ? 'Sortear DE NOVO a ' : 'Começar o sorteio da ') + TEMAS[tema] + ' no telão (números de 1 a ' + max + ')?')) return;
   document.querySelectorAll('[data-sortear]').forEach(x => x.disabled = true);
   const r = await API.adminAcao(senha, { acao: 'sortear', tema, max, denovo }).catch(() => ({ ok: false, erro: 'conexão' }));
   document.querySelectorAll('[data-sortear]').forEach(x => x.disabled = false);
