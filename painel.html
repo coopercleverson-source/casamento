@@ -109,13 +109,13 @@
     <div class="corpo">
       <div class="rifa">
         <div class="tit">Rifa da Noiva<small>MULHERES</small></div>
-        <label>ÚLTIMO Nº <input id="maxSapato" type="number" inputmode="numeric" min="2" placeholder="125"></label>
+        <label>ÚLTIMO Nº <input id="maxSapato" type="number" inputmode="numeric" min="3002" placeholder="3100"></label>
         <button class="btn" data-sortear="sapato">Sortear</button>
         <button class="btn sec" data-sortear="sapato" data-denovo="1" hidden>Sortear de novo</button>
       </div>
       <div class="rifa">
         <div class="tit">Rifa do Noivo<small>HOMENS</small></div>
-        <label>ÚLTIMO Nº <input id="maxGravata" type="number" inputmode="numeric" min="2" placeholder="120"></label>
+        <label>ÚLTIMO Nº <input id="maxGravata" type="number" inputmode="numeric" min="3002" placeholder="3100"></label>
         <button class="btn" data-sortear="gravata">Sortear</button>
         <button class="btn sec" data-sortear="gravata" data-denovo="1" hidden>Sortear de novo</button>
       </div>
@@ -279,7 +279,7 @@ $('btZerarSim').onclick = async () => {
   Object.keys(thumbs).forEach(k => delete thumbs[k]); atualizar();
 };
 // ----- sorteio no telão -----
-const TEMAS = { sapato: 'Rifa da Noiva', gravata: 'Rifa do Noivo' }, GIRO = 11000;   // o telão gira os números por uns 11 s
+const TEMAS = { sapato: 'Rifa da Noiva', gravata: 'Rifa do Noivo' }, GIRO = 11000, BASE = 3000;   // blocos numerados a partir de 3001   // o telão gira os números por uns 11 s
 if (pegar('vc_sorteioAberto')) $('boxSorteio').open = true;
 ['maxSapato', 'maxGravata'].forEach(k => { $(k).value = pegar('vc_' + k) || ''; $(k).oninput = () => guardar('vc_' + k, $(k).value); });
 let sorteioVisto = 0, revelaEm = 0;
@@ -289,16 +289,16 @@ function renderSorteio() {
   $('noTelao').hidden = !s.ativo;
   if (!s.ativo) return;
   if (s.seq !== sorteioVisto) { sorteioVisto = s.seq; revelaEm = s.seq + GIRO; }
-  $('ntTema').textContent = 'NO TELÃO AGORA · ' + TEMAS[s.tema].toUpperCase() + ' (1 a ' + s.max + ')';
+  $('ntTema').textContent = 'NO TELÃO AGORA · ' + TEMAS[s.tema].toUpperCase() + ' (' + (BASE + 1) + ' a ' + (BASE + s.max) + ')';
   const falta = revelaEm - Date.now();
   if (falta > 0) { $('ntNum').textContent = 'sorteando…'; setTimeout(renderSorteio, falta + 50); }
-  else { $('ntNum').textContent = 'nº ' + s.numero; revelaEm = 0; }
-  $('ntJa').textContent = s.saiu && s.saiu.length > 1 ? 'já saíram: ' + s.saiu.slice(0, -1).join(', ') : '';
+  else { $('ntNum').textContent = 'nº ' + (BASE + s.numero); revelaEm = 0; }
+  $('ntJa').textContent = s.saiu && s.saiu.length > 1 ? 'já saíram: ' + s.saiu.slice(0, -1).map(n => BASE + n).join(', ') : '';
 }
 document.querySelectorAll('[data-sortear]').forEach(b => b.onclick = async () => {
-  const tema = b.dataset.sortear, denovo = !!b.dataset.denovo, max = Number($(tema === 'sapato' ? 'maxSapato' : 'maxGravata').value);
-  if (!(max >= 2)) { toast('Digite o último número da rifa'); return; }
-  if (!confirm((denovo ? 'Sortear DE NOVO a ' : 'Começar o sorteio da ') + TEMAS[tema] + ' no telão (números de 1 a ' + max + ')?')) return;
+  const tema = b.dataset.sortear, denovo = !!b.dataset.denovo, ultimo = Number($(tema === 'sapato' ? 'maxSapato' : 'maxGravata').value), max = ultimo - BASE;
+  if (!(ultimo >= BASE + 2 && ultimo <= 9999)) { toast('O bloco começa em ' + (BASE + 1) + '. Digite o último número (ex.: 3100)', 4000); return; }
+  if (!confirm((denovo ? 'Sortear DE NOVO a ' : 'Começar o sorteio da ') + TEMAS[tema] + ' no telão (números de ' + (BASE + 1) + ' a ' + ultimo + ')?')) return;
   document.querySelectorAll('[data-sortear]').forEach(x => x.disabled = true);
   const r = await API.adminAcao(senha, { acao: 'sortear', tema, max, denovo }).catch(() => ({ ok: false, erro: 'conexão' }));
   document.querySelectorAll('[data-sortear]').forEach(x => x.disabled = false);

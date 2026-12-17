@@ -195,6 +195,7 @@ const ICONES = {
     <path d="M87 68 L85 98" stroke="#FFFFFF" stroke-width="2.6" opacity=".7"/>
   </svg>`,
 };
+const BASE = 3000;   // os blocos da rifa começam em 3001: o servidor sorteia 1..N e o telão mostra 3000 + N
 const TEMAS = { sapato: { tit: 'Rifa da Noiva', leg: '' }, gravata: { tit: 'Rifa do Noivo', leg: '' } };
 let emSorteio = false, sorteioSeq = 0, girando = false;
 
@@ -211,10 +212,10 @@ function iniciarSorteio(s) {
   emSorteio = true; pendenteFim = false; clearTimeout(timer);
   const el = $('sorteio'), num = $('sNum'), t = TEMAS[s.tema] || TEMAS.sapato;
   $('sIcone').innerHTML = ICONES[s.tema] || ICONES.sapato; $('sLeg').textContent = t.leg;
-  $('sTema').textContent = t.tit; $('sFaixa').textContent = 'NÚMEROS DE 1 A ' + s.max;
+  $('sTema').textContent = t.tit; $('sFaixa').textContent = 'NÚMEROS DE ' + (BASE + 1) + ' A ' + (BASE + s.max);
   $('sParabens').textContent = ''; el.classList.remove('fim'); num.classList.remove('saiu');
-  const fmt = n => String(n);
-  num.style.width = Math.max(2, String(s.max).length) + 'ch'; num.style.boxSizing = 'content-box';   // largura fixa: o visor não pula enquanto gira
+  const fmt = n => String(BASE + n);
+  num.style.width = Math.max(2, String(BASE + s.max).length) + 'ch'; num.style.boxSizing = 'content-box';   // largura fixa: o visor não pula enquanto gira
   num.textContent = '–'; el.classList.add('on');
   const atrasado = Date.now() - s.seq > 30000;               // telão recarregado no meio: mostra direto o resultado
   if (atrasado) { revelar(s, fmt, false); return; }
@@ -226,7 +227,10 @@ function iniciarSorteio(s) {
   let ant = 0, i = 0;
   const passo = () => {
     if (i >= passos.length) { revelar(s, fmt, true); return; }
-    let n; do { n = 1 + Math.floor(Math.random() * s.max); } while (n === ant && s.max > 1); ant = n;
+    let n;
+    if (i === passos.length - 1) n = s.numero;   // o último giro já para no número sorteado: ele não troca depois
+    else do { n = 1 + Math.floor(Math.random() * s.max); } while ((n === ant || n === s.numero) && s.max > 2);
+    ant = n;
     num.textContent = fmt(n); if (ctx) tique(ctx);
     setTimeout(passo, passos[i++]);
   };
@@ -235,7 +239,7 @@ function iniciarSorteio(s) {
 function revelar(s, fmt, festa) {
   girando = false;
   $('sNum').textContent = fmt(s.numero); $('sNum').classList.add('saiu');
-  $('sParabens').textContent = 'Parabéns ao número ' + s.numero + '!';
+  $('sParabens').textContent = 'Parabéns ao número ' + (BASE + s.numero) + '!';
   $('sorteio').classList.add('fim');
   if (festa) { const ctx = som(); if (ctx) taDa(ctx); confete(); }
   if (pendenteFim) setTimeout(encerrarSorteio, 4000);
